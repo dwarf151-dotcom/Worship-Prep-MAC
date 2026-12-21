@@ -4102,18 +4102,64 @@ button.lk:hover {
 }
 
 /* Clean flat list items inside font picker, song library, and plan list */
-.fpop button {
+.fpop {
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.55) !important;
+  border-color: #3a3d48 !important;
+  box-sizing: border-box !important;
+}
+.fpop button[data-fv] {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
   background: transparent !important;
   border: 0 !important;
   border-radius: 6px !important;
-  padding: 6px 10px !important;
-  min-height: 30px !important;
+  padding: 5px 10px !important;
+  min-height: 28px !important;
+  font-size: 15px !important;
   text-align: left !important;
   color: #eef0f4 !important;
 }
-.fpop button:hover,
-.fpop button.on {
-  background: #24252a !important;
+.fpop button[data-fv]:hover,
+.fpop button[data-fv].on {
+  background: #2b2e38 !important;
+  color: #ffffff !important;
+}
+.fpop button[data-fv].cur {
+  box-shadow: inset 2px 0 0 #3b82f6 !important;
+  background: rgba(59, 130, 246, 0.12) !important;
+}
+.fpop .fpg {
+  font-size: 11px !important;
+  font-weight: 700 !important;
+  color: #8f95a5 !important;
+  padding: 6px 10px 3px !important;
+  border-top: 1px solid #262830 !important;
+  margin-top: 3px !important;
+}
+.fpop .fpg:first-child {
+  border-top: 0 !important;
+  margin-top: 0 !important;
+  padding-top: 4px !important;
+}
+.fpop .fpf {
+  background: #1b1c20 !important;
+  border-top: 1px solid #2e3037 !important;
+  font-size: 11.5px !important;
+  color: #9a9da8 !important;
+  padding: 5px 8px !important;
+}
+.fpop .fpf .fpclr {
+  background: rgba(59, 130, 246, 0.14) !important;
+  border: 0 !important;
+  color: #93c5fd !important;
+  padding: 2px 7px !important;
+  min-height: 0 !important;
+  font-size: 11.5px !important;
+  border-radius: 4px !important;
+}
+.fpop .fpf .fpclr:hover {
+  background: rgba(59, 130, 246, 0.28) !important;
   color: #ffffff !important;
 }
 .ll button,

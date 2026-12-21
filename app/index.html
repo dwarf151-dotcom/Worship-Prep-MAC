@@ -158,9 +158,9 @@ main{display:grid;grid-template-columns:minmax(0,var(--lw,155px)) 8px minmax(0,1
 .plset{border:1px solid var(--line);border-radius:10px;padding:8px 12px 10px;margin:10px 0}.plset legend{font-weight:600;padding:0 6px}
 .pll{display:grid;gap:4px;margin:4px 0}.plr{display:flex;gap:6px;align-items:center;border:1px solid var(--line);border-radius:8px;padding:3px 6px}.plr span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.plr small{color:var(--mute)}.plr button{min-height:30px;padding:2px 8px;font-size:13px}
 .mpb{display:inline-flex;flex-wrap:wrap;gap:6px;align-items:center}.mpb[hidden]{display:none}.mpst{font-size:14px;color:#ffcc33}.mpb button{min-height:32px;padding:3px 10px;background:#2d221d;border-color:#4a3a31;color:#f5ece0}
-.fpop{position:fixed;z-index:1000;background:var(--panel);border:1px solid var(--line);border-radius:10px;box-shadow:0 8px 24px #0004;overflow-y:auto;padding:4px;display:flex;flex-direction:column;gap:1px}
-.fpop button{all:unset;display:block;padding:7px 10px;border-radius:6px;font-size:17px;color:var(--ink);cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:none}
-.fpop button:hover,.fpop button.on{background:var(--soft)}.fpop p{margin:8px;font-size:13px;color:var(--mute)}.fpf{position:sticky;bottom:-4px;background:var(--panel);font-size:12px;color:var(--mute);padding:6px 8px;border-top:1px solid var(--line)}
+.fpop{position:fixed;z-index:1000;background:var(--panel);border:1px solid var(--line);border-radius:10px;box-shadow:0 10px 28px #0006;overflow-y:auto;padding:4px;display:flex;flex-direction:column;gap:1px;box-sizing:border-box}
+.fpop button[data-fv]{all:unset;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:5px 10px;border-radius:6px;font-size:15px;line-height:1.35;color:var(--ink);cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:none;box-sizing:border-box}
+.fpop button[data-fv]:hover,.fpop button[data-fv].on{background:var(--soft)}.fpop button[data-fv].cur{box-shadow:inset 2px 0 0 var(--gold)}.fpop .fpg{font:600 11px/1.2 system-ui,sans-serif;color:var(--mute);padding:6px 10px 3px;margin-top:2px;user-select:none;flex:none;letter-spacing:.01em}.fpop .fpg:first-child{margin-top:0;padding-top:4px}.fpop p{margin:8px;font-size:13px;color:var(--mute)}.fpf{position:sticky;bottom:-4px;background:var(--panel);font-size:11.5px;color:var(--mute);padding:5px 8px;border-top:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:8px;flex:none}.fpf .fpclr{all:unset;font:600 11.5px/1.2 system-ui,sans-serif;color:var(--gold);cursor:pointer;padding:2px 6px;border-radius:4px;flex:none}.fpf .fpclr:hover{background:var(--soft)}
 .ffr{display:flex;gap:6px}.ffr input{flex:1;min-width:0}.ffr button{flex:none;font-size:12px;padding:4px 8px}
 .btpv{display:grid;gap:8px}.btpv .sl{border-radius:6px}
 .sl .slt{position:absolute;top:4px;right:4px;display:none;gap:3px;z-index:5}
@@ -3614,14 +3614,17 @@ function fontLabel(v){
   return String(v).trim();
 }
 function fontPpt(v){const n=fontLabel(v)||settings.font;return _FONT_PPT.get(_FK_KEY(n))||n}
-const FONT_COMMON=['배달의민족 도현','배달의민족 주아','배달의민족 한나체 Pro','배달의민족 을지로체','맑은 고딕','나눔고딕','나눔바른고딕','나눔스퀘어','나눔명조','본고딕 (노토 산스)','본명조 (노토 세리프)','프리텐다드','지마켓 산스','코펍돋움체','코펍바탕체','고운돋움','고운바탕','굴림','돋움','바탕','궁서'];
-function _sortFontsKo(arr){const seen=new Set(),out=[];for(const raw of arr){const f=fontLabel(raw);if(!f)continue;const k=_FK_KEY(f);if(seen.has(k))continue;seen.add(k);out.push(f)}return out.sort((a,b)=>{const k=x=>/[가-힣]/.test(x)?0:1;return k(a)-k(b)||a.localeCompare(b,'ko')})}
+const FONT_POPULAR=['애플 산돌고딕 Neo','배달의민족 도현','프리텐다드','본고딕 (노토 산스)','나눔스퀘어','나눔스퀘어 네오','나눔스퀘어라운드','나눔바른고딕','나눔고딕','맑은 고딕','에스코어 드림','지마켓 산스','배달의민족 주아','배달의민족 한나체 Pro','배달의민족 을지로체','코펍돋움체','고운돋움','애플명조','나눔명조','본명조 (노토 세리프)','마루 부리','코펍바탕체','고운바탕','스포카 한 산스','수트 (SUIT)','페이퍼로지','라인 시드 KR'];
+const _FONT_POP_RANK=new Map(FONT_POPULAR.map((f,i)=>[_FK_KEY(f),i]));
+const FONT_COMMON=[...FONT_POPULAR,'굴림','돋움','바탕','궁서'];
+function _fontTier(f){const k=_FK_KEY(f);if(_FONT_POP_RANK.has(k))return 0;if(/[가-힣]/.test(f))return 1;return 2}
+function _sortFontsKo(arr){const seen=new Set(),out=[];for(const raw of arr){const f=fontLabel(raw);if(!f)continue;const k=_FK_KEY(f);if(seen.has(k))continue;seen.add(k);out.push(f)}return out.sort((a,b)=>{const ta=_fontTier(a),tb=_fontTier(b);if(ta!==tb)return ta-tb;if(ta===0)return _FONT_POP_RANK.get(_FK_KEY(a))-_FONT_POP_RANK.get(_FK_KEY(b));return a.localeCompare(b,'ko')})}
 function fontList(){const l=LS.get('wb.fonts',null);return Array.isArray(l)&&l.length?_sortFontsKo(l):FONT_COMMON}
 function fontDL(){let d=document.getElementById('fontDL');if(!d){d=document.createElement('datalist');d.id='fontDL';document.body.appendChild(d)}d.innerHTML=fontList().map(f=>`<option value="${esc(f)}">`).join('')}
 async function loadFonts(){
   if(!window.queryLocalFonts){toast('이 브라우저에서는 설치된 글꼴 목록을 읽을 수 없어요. 글꼴 이름을 직접 적어 주세요.');return 0}
   try{const fs=await queryLocalFonts();const fam=_sortFontsKo(fs.map(f=>f.family));
-    if(!fam.length){toast('글꼴을 찾지 못했어요.');return 0}LS.set('wb.fonts',fam);fontDL();if(FP.el)fpDraw();toast(`설치된 글꼴 ${fam.length}개를 한글 이름으로 정리해 불러왔어요. 글꼴 칸을 누르면 목록이 나와요.`);return fam.length}
+    if(!fam.length){toast('글꼴을 찾지 못했어요.');return 0}LS.set('wb.fonts',fam);fontDL();if(FP.el)fpDraw();toast(`설치된 글꼴 ${fam.length}개를 자주 쓰는 한글 글꼴 순으로 정리해 불러왔어요.`);return fam.length}
   catch(e){toast('글꼴 목록을 읽지 못했어요. 글꼴 이름을 직접 적어 주세요.');return 0}}
 const fontNm=v=>fontLabel(v);
 function fontCSS(v){
@@ -3635,22 +3638,121 @@ function fontCSS(v){
 }
 function fontField(id,key,val,lab,attr){return `<div><label for="${id}">${lab||'글꼴'}</label><div class="ffr"><input id="${id}" ${attr||'data-d'}="${key}" data-fp="1" autocomplete="off" value="${esc(fontNm(val))}" placeholder="${esc(fontNm(settings.font))}" style="font-family:${esc(fontCSS(val))}"><button type="button" data-fonts="1" title="이 컴퓨터에 설치된 글꼴 목록 불러오기">설치된 글꼴</button></div></div>`}
 document.addEventListener('click',async e=>{const b=e.target.closest('[data-fonts]');if(!b)return;e.preventDefault();await loadFonts()});
-/* 글꼴 목록: 스크롤되는 고르기 창 (글꼴 모양 그대로 보임) */
-const FP={inp:null,el:null,hi:-1,orig:'',nav:false};
-function fpClose(){if(FP.el)FP.el.remove();FP.el=null;FP.inp=null;FP.hi=-1;FP.nav=false}
-function fpMatch(f,q){if(f.toLowerCase().includes(q))return true;const st=_FONT_STACK.get(_FK_KEY(f));return !!(st&&st.some(a=>a.toLowerCase().includes(q)))}
-function fpDraw(){const inp=FP.inp;if(!inp)return;const q=inp.value.trim().toLowerCase();let L=fontList();if(q&&!L.some(f=>f.toLowerCase()===q))L=L.filter(f=>fpMatch(f,q));
-  FP.items=L;if(FP.hi<0&&q){const ci=L.findIndex(f=>f.toLowerCase()===q);if(ci>=0)FP.hi=ci}
-  FP.el.innerHTML=(L.length?L.map((f,i)=>`<button type="button" data-fv="${esc(f)}" class="${i===FP.hi?'on':''}" style="font-family:${esc(fontCSS(f))}">${esc(f)}</button>`).join(''):'<p>맞는 글꼴이 없어요. 이름을 그대로 쓰면 그 글꼴로 해요.</p>')+`<div class="fpf">${(LS.get('wb.fonts',null)||[]).length?`설치된 글꼴 ${fontList().length}개 · ↑↓ 키로 미리보며 선택`:'기본 목록 · ↑↓ 키로 미리보며 선택'}</div>`}
-function fpOpen(inp){if(FP.inp===inp&&FP.el)return;fpClose();FP.inp=inp;FP.orig=inp.value;const host=inp.closest('dialog')||document.body;const el=document.createElement('div');el.className='fpop';host.appendChild(el);FP.el=el;fpPlace();fpDraw();
-  const cur=el.querySelector('.on')||el.querySelector(`[data-fv="${CSS.escape(inp.value)}"]`);if(cur)cur.scrollIntoView({block:'center'})}
-function fpPlace(){if(!FP.el||!FP.inp)return;const r=FP.inp.getBoundingClientRect();const below=innerHeight-r.bottom;const h=Math.min(340,Math.max(160,below>220?below-12:r.top-12));
-  Object.assign(FP.el.style,{left:r.left+'px',width:Math.max(r.width+80,240)+'px',maxHeight:h+'px',top:(below>220?r.bottom+4:r.top-h-4)+'px'})}
+/* 글꼴 목록: 자주 쓰는 한글 글꼴 우선 정렬 + 초성·공백무시 검색 + zoom/스크롤 정확 보정 */
+const _FP_CHO='ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ';
+function _fpCho(s){let o='';for(const ch of String(s||'')){const c=ch.charCodeAt(0);o+=(c>=0xAC00&&c<=0xD7A3)?_FP_CHO[Math.floor((c-0xAC00)/588)]:ch}return o}
+const _fpNorm=s=>String(s||'').toLowerCase().replace(/\s+/g,'');
+function fpScore(f,q,qn,isCho){
+  const fl=f.toLowerCase(),fn=_fpNorm(f);
+  if(fl===q||fn===qn)return 0;
+  if(fl.startsWith(q)||fn.startsWith(qn))return 1;
+  if(fl.includes(q)||fn.includes(qn))return 2;
+  if(isCho){const fc=_fpCho(fn);if(fc.startsWith(qn))return 3;if(fc.includes(qn))return 4}
+  const st=_FONT_STACK.get(_FK_KEY(f));
+  if(st){for(const a of st){const al=a.toLowerCase(),an=_fpNorm(a);if(al.startsWith(q)||an.startsWith(qn))return 5;if(al.includes(q)||an.includes(qn))return 6}}
+  return -1;
+}
+const FP={inp:null,el:null,hi:-1,orig:'',nav:false,filtered:false};
+function fpClose(){if(FP.el)FP.el.remove();FP.el=null;FP.inp=null;FP.hi=-1;FP.nav=false;FP.filtered=false}
+function fpDraw(){
+  const inp=FP.inp;if(!inp||!FP.el)return;
+  const rawVal=inp.value.trim(),q=rawVal.toLowerCase(),qn=_fpNorm(rawVal);
+  const all=fontList();
+  const exactCur=!!qn&&all.some(f=>_fpNorm(f)===qn);
+  const filtering=!!qn&&!exactCur;
+  FP.filtered=filtering;
+  let L=all;
+  if(filtering){
+    const isCho=/^[ㄱ-ㅎ]+$/.test(qn);
+    L=all.map((f,idx)=>({f,idx,sc:fpScore(f,q,qn,isCho)})).filter(x=>x.sc>=0)
+      .sort((a,b)=>a.sc-b.sc||_fontTier(a.f)-_fontTier(b.f)||a.idx-b.idx).map(x=>x.f);
+  }
+  FP.items=L;
+  if(FP.hi<0&&exactCur){const ci=L.findIndex(f=>_fpNorm(f)===qn);if(ci>=0)FP.hi=ci}
+  if(FP.hi>=L.length)FP.hi=-1;
+  const curNorm=exactCur?qn:_fpNorm(FP.orig||'');
+  let html='';
+  if(!L.length){
+    html='<p>맞는 글꼴이 없어요. 한글·영문 이름이나 초성(예: ㅁㅇ, ㄷㅎ)으로 찾아보세요.</p>';
+  }else if(filtering){
+    html=L.map((f,i)=>`<button type="button" data-fv="${esc(f)}" class="${i===FP.hi?'on':''}${_fpNorm(f)===curNorm?' cur':''}" style="font-family:${esc(fontCSS(f))}">${esc(f)}</button>`).join('');
+  }else{
+    const GRP=['★ 자주 쓰는 한글 글꼴','한글 글꼴','영문 · 기타 글꼴'];
+    let lastT=-1;
+    L.forEach((f,i)=>{
+      const t=_fontTier(f);
+      if(t!==lastT){html+=`<div class="fpg">${GRP[t]}</div>`;lastT=t}
+      html+=`<button type="button" data-fv="${esc(f)}" class="${i===FP.hi?'on':''}${_fpNorm(f)===curNorm?' cur':''}" style="font-family:${esc(fontCSS(f))}">${esc(f)}</button>`;
+    });
+  }
+  const hasLocal=!!(LS.get('wb.fonts',null)||[]).length;
+  const footTxt=filtering?`검색 ${L.length}개 / 전체 ${all.length}개 · Enter 선택`:`${hasLocal?`설치된 글꼴 ${all.length}개`:`기본 글꼴 ${all.length}개`} · 이름·초성(ㅁㅇ, ㄷㅎ) 검색`;
+  const footBtn=filtering?'<button type="button" class="fpclr" data-fp-reset="1">전체 보기</button>':(rawVal?'<button type="button" class="fpclr" data-fp-sel="1">검색하기</button>':'');
+  FP.el.innerHTML=html+`<div class="fpf"><span>${footTxt}</span>${footBtn}</div>`;
+  fpPlace();
+}
+function fpOpen(inp){
+  if(FP.inp===inp&&FP.el)return;
+  fpClose();FP.inp=inp;FP.orig=inp.value;
+  const host=inp.closest('dialog')||document.body;
+  const el=document.createElement('div');el.className='fpop';host.appendChild(el);FP.el=el;
+  fpDraw();
+  const cur=el.querySelector('.on')||el.querySelector(`[data-fv="${CSS.escape(inp.value)}"]`);
+  if(cur&&cur.offsetTop>el.clientHeight-36)cur.scrollIntoView({block:'center'});
+}
+function _fpClipRect(el){
+  let top=0,left=0,right=innerWidth,bottom=innerHeight;
+  for(let p=el&&el.parentElement;p&&p!==document.body&&p!==document.documentElement;p=p.parentElement){
+    const cs=getComputedStyle(p),oy=cs.overflowY,ox=cs.overflowX;
+    if(/(auto|scroll|hidden|clip)/.test(oy)||/(auto|scroll|hidden|clip)/.test(ox)){
+      const pr=p.getBoundingClientRect();
+      if(/(auto|scroll|hidden|clip)/.test(oy)){top=Math.max(top,pr.top);bottom=Math.min(bottom,pr.bottom)}
+      if(/(auto|scroll|hidden|clip)/.test(ox)){left=Math.max(left,pr.left);right=Math.min(right,pr.right)}
+    }
+  }
+  return {top,left,right,bottom};
+}
+function fpPlace(){
+  if(!FP.el||!FP.inp)return;
+  if(!FP.inp.isConnected){fpClose();return}
+  const r=FP.inp.getBoundingClientRect();
+  if(!r.width&&!r.height){fpClose();return}
+  const clip=_fpClipRect(FP.inp);
+  if(r.bottom<=clip.top+4||r.top>=clip.bottom-4||r.right<=clip.left+4||r.left>=clip.right-4){fpClose();return}
+  const z=(FP.el.currentCSSZoom&&FP.el.currentCSSZoom>0)?FP.el.currentCSSZoom:(parseFloat(getComputedStyle(document.body).zoom)||((+settings.uiZoom||100)/100)||1);
+  const row=FP.inp.closest('.ffr'),rr=row?row.getBoundingClientRect():r;
+  const pad=8,gap=4,MAX_H=240;
+  const vw=Math.min(Math.max(rr.width,r.width,250),Math.min(340,innerWidth-pad*2));
+  const vx=Math.max(pad,Math.min(r.left,innerWidth-vw-pad));
+  const availBelow=Math.max(0,innerHeight-r.bottom-pad-gap);
+  const availAbove=Math.max(0,r.top-pad-gap);
+  const openBelow=(availBelow>=140||availBelow>=availAbove);
+  const maxH=Math.min(MAX_H,Math.max(100,openBelow?availBelow:availAbove));
+  const st=FP.el.style;
+  st.width=(vw/z)+'px';st.maxHeight=(maxH/z)+'px';
+  st.left=(vx/z)+'px';
+  st.top=((openBelow?r.bottom+gap:Math.max(pad,r.top-maxH-gap))/z)+'px';
+  const actualH=Math.min(maxH,FP.el.getBoundingClientRect().height||maxH);
+  const vy=openBelow?Math.min(innerHeight-actualH-pad,r.bottom+gap):Math.max(pad,r.top-actualH-gap);
+  st.top=(vy/z)+'px';
+  const pr=FP.el.getBoundingClientRect();
+  if(Math.abs(pr.left-vx)>1.5)st.left=((parseFloat(st.left)||0)+(vx-pr.left)/z)+'px';
+  if(Math.abs(pr.top-vy)>1.5)st.top=((parseFloat(st.top)||0)+(vy-pr.top)/z)+'px';
+}
 function fpApplyLive(v){const inp=FP.inp;if(!inp)return;FP.nav=true;inp.value=v;inp.style.fontFamily=fontCSS(v);inp.dispatchEvent(new Event('input',{bubbles:true}));inp.dispatchEvent(new Event('change',{bubbles:true}));FP.nav=false}
 function fpPick(v){const inp=FP.inp;if(!inp)return;FP.orig=v;fpApplyLive(v);fpClose();inp.focus()}
 document.addEventListener('focusin',e=>{const t=e.target;if(t&&t.dataset&&t.dataset.fp)fpOpen(t)});
 document.addEventListener('click',e=>{const t=e.target;if(t&&t.dataset&&t.dataset.fp)fpOpen(t)});
-document.addEventListener('mousedown',e=>{if(!FP.el)return;const b=e.target.closest&&e.target.closest('[data-fv]');if(b){e.preventDefault();fpPick(b.dataset.fv);return}if(!FP.el.contains(e.target)&&e.target!==FP.inp)fpClose()},true);
+document.addEventListener('mousedown',e=>{
+  if(!FP.el)return;
+  const b=e.target.closest&&e.target.closest('[data-fv]');
+  if(b){e.preventDefault();fpPick(b.dataset.fv);return}
+  const rs=e.target.closest&&e.target.closest('[data-fp-reset]');
+  if(rs){e.preventDefault();if(FP.orig!==undefined)fpApplyLive(FP.orig);FP.hi=-1;fpDraw();if(FP.inp)FP.inp.focus();return}
+  const sl=e.target.closest&&e.target.closest('[data-fp-sel]');
+  if(sl){e.preventDefault();if(FP.inp){FP.inp.focus();FP.inp.select()}return}
+  if(!FP.el.contains(e.target)&&e.target!==FP.inp)fpClose();
+},true);
 document.addEventListener('input',e=>{const t=e.target;if(t&&t.dataset&&t.dataset.fp){t.style.fontFamily=fontCSS(t.value);if(FP.nav)return;if(e.isTrusted===false&&FP.inp!==t)return;if(FP.inp!==t)fpOpen(t);else{FP.hi=-1;fpDraw()}}});
 document.addEventListener('keydown',e=>{const t=e.target;if(!t||!t.dataset||!t.dataset.fp)return;
   if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();if(!FP.el||FP.inp!==t)fpOpen(t);const n=(FP.items||[]).length;if(!n)return;
@@ -3659,11 +3761,11 @@ document.addEventListener('keydown',e=>{const t=e.target;if(!t||!t.dataset||!t.d
     const o=btns[FP.hi];if(o)o.scrollIntoView({block:'nearest'});
     fpApplyLive(FP.items[FP.hi]);return}
   if(!FP.el||t!==FP.inp)return;const n=(FP.items||[]).length;
-  if(e.key==='Enter'){e.preventDefault();if(FP.hi>=0&&n)fpPick(FP.items[FP.hi]);else fpClose()}
+  if(e.key==='Enter'){e.preventDefault();if(FP.hi>=0&&n)fpPick(FP.items[FP.hi]);else if(FP.filtered&&n)fpPick(FP.items[0]);else fpClose()}
   else if(e.key==='Escape'){e.preventDefault();e.stopPropagation();FP.esc=Date.now();if(FP.orig!==undefined&&FP.inp.value!==FP.orig)fpApplyLive(FP.orig);fpClose()}
   else if(e.key==='Tab')fpClose()},true);
 document.addEventListener('cancel',e=>{if(FP.el||Date.now()-(FP.esc||0)<400){e.preventDefault();fpClose()}},true);
-addEventListener('resize',fpPlace);document.addEventListener('scroll',fpPlace,true);
+addEventListener('resize',fpPlace);document.addEventListener('scroll',e=>{if(!FP.el)return;if(e&&(e.target===FP.el||FP.el.contains(e.target)))return;fpPlace()},true);
 setTimeout(fontDL,0);
 const MS_FONT={dohyeon:"'Apple SD Gothic Neo','배달의민족 도현','BM DoHyeon','Noto Sans KR',sans-serif",gothic:"'Apple SD Gothic Neo','맑은 고딕','Malgun Gothic','Noto Sans KR',sans-serif"};
 const MS_PRESET={
