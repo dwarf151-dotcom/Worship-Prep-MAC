@@ -1,0 +1,162 @@
+<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#16110e"><meta name="apple-mobile-web-app-capable" content="yes"><title>예배 도우미 리모컨</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:#16110e;color:#f5ece0;font:16px/1.4 -apple-system,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;-webkit-user-select:none;user-select:none}
+body{padding:max(10px,env(safe-area-inset-top)) 12px max(14px,env(safe-area-inset-bottom))}
+.top{display:flex;justify-content:space-between;align-items:center;font-size:13px;color:#b9a99a;margin-bottom:8px}
+.top b{color:#f5ece0;font-weight:600}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#3fb96a;margin-right:6px;vertical-align:1px}.dot.off{background:#d44}
+.lb{font-size:12px;color:#b9a99a;margin:10px 0 4px;display:flex;justify-content:space-between}
+.sl{background:#000;border:1px solid #3a2e27;border-radius:10px;padding:10px 12px;white-space:pre-line;text-align:center;display:flex;align-items:center;justify-content:center;font-size:17px;min-height:86px;overflow:hidden}
+.sl.nx{min-height:50px;font-size:14px;color:#cbbcae}
+.sl.blk{color:#777}
+button{font:inherit;color:#f5ece0;background:#2d221d;border:1px solid #4a3a31;border-radius:12px;padding:0 8px;min-height:48px;touch-action:manipulation;width:100%}
+button:active{transform:scale(.97);background:#3d2f27}
+button.pri{background:#c8692e;border-color:#c8692e;color:#fff;font-weight:600}
+button.on{background:#1f5134;border-color:#3fb96a;color:#c9f5d8;font-weight:600}
+button.warn{background:#5a1d1d;border-color:#b33;color:#ffd6d6}
+.g2{display:grid;grid-template-columns:1fr 2fr;gap:8px;margin-top:10px}.g2 button{min-height:64px;font-size:18px}
+.g2b{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+.g3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.list{display:flex;flex-direction:column;gap:4px;max-height:240px;overflow:auto;border:1px solid #3a2e27;border-radius:10px;padding:4px}
+.list button{min-height:40px;text-align:left;border:0;background:transparent;font-size:14px;padding:0 10px}
+.list button.cur{background:#233a5a;color:#cfe2ff}
+.cd{background:#000;border:1px solid #3a2e27;border-radius:10px;padding:8px;text-align:center;margin-top:10px}
+.cd b{font-size:34px;font-variant-numeric:tabular-nums}
+.msg{display:flex;gap:6px}.msg input{flex:1;font:inherit;background:#0d0a08;color:#f5ece0;border:1px solid #4a3a31;border-radius:10px;padding:0 10px;min-height:44px}.msg button{width:auto;min-height:44px;white-space:nowrap;padding:0 14px}
+.go .bigp{min-height:70px;font-size:18px;margin-top:10px}.go .bign{min-height:170px;font-size:26px;margin-top:8px}
+.hint{font-size:12px;color:#8d7f72;text-align:center;margin-top:8px}
+.login{max-width:320px;margin:12vh auto 0;text-align:center}
+.login h1{font-size:20px;font-weight:600;margin:0 0 6px}.pin{font-size:36px;letter-spacing:.4em;text-align:center;width:200px;background:#0d0a08;color:#f5ece0;border:1px solid #4a3a31;border-radius:12px;padding:8px 0 8px .4em;margin:16px 0}
+.err{color:#ff8f8f;min-height:22px;font-size:14px}
+.wait{text-align:center;color:#b9a99a;margin-top:20vh;line-height:1.8}
+[hidden]{display:none!important}
+.thw{position:relative;width:100%;max-width:520px;max-height:34vh;margin:0 auto;aspect-ratio:16/10;background:#000;border:1px solid #3a2e27;border-radius:10px;overflow:hidden}
+.thw.nx{width:68%;max-width:340px;max-height:20vh;margin:0 auto}.thw iframe{position:absolute;inset:0;width:100%;height:100%;border:0;pointer-events:none;background:#000}
+@media (min-width:720px){#app{display:grid;grid-template-columns:minmax(280px,44%) 1fr;gap:4px 16px;align-items:start}#aTop{grid-column:1/-1}#aTh{position:sticky;top:10px}.thw{max-height:42vh}.thw.nx{width:85%;max-height:26vh}}
+.thw .bk{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#888;background:#000;font-size:15px}
+.sec{display:flex;gap:4px}.sec>button:first-child{flex:1}.sec .tg{width:46px;flex:none;text-align:center;font-size:13px;color:#b9a99a}
+.sls{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:2px 0 6px 10px}.sls button{min-height:36px;font-size:13px;text-align:left;padding:0 8px;border-radius:8px;background:#221a16;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}.sls button.cur{background:#233a5a;color:#cfe2ff}
+.lm{display:flex;gap:6px;align-items:center}.lm select{flex:1;font:inherit;background:#0d0a08;color:#f5ece0;border:1px solid #4a3a31;border-radius:10px;min-height:44px;padding:0 8px}
+.box{border:1px solid #3a2e27;border-radius:10px;padding:8px;margin-top:10px}.box h4{margin:0 0 6px;font-size:13px;color:#b9a99a;font-weight:600}
+.obsst{font-size:13px;color:#b9a99a;margin-bottom:6px}.obsst b{color:#ff8f8f}
+#edm{position:fixed;inset:0;background:#000c;display:flex;align-items:flex-start;justify-content:center;padding:10vh 12px;z-index:9}
+#edm .in{background:#1f1814;border:1px solid #4a3a31;border-radius:14px;padding:14px;width:100%;max-width:460px}
+#edm textarea,#edm input{width:100%;font:inherit;background:#0d0a08;color:#f5ece0;border:1px solid #4a3a31;border-radius:10px;padding:8px;margin:4px 0 8px}
+#edm textarea{min-height:46vh}
+</style></head><body>
+<div id="login" class="login" hidden><h1>예배 도우미 리모컨</h1><div style="color:#b9a99a;font-size:14px">예배 도우미 [휴대폰 리모컨] 창에 나온<br>4자리 비밀번호를 넣어 주세요.</div>
+<input id="pin" class="pin" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off"><div class="err" id="err"></div><button class="pri" id="lgo">들어가기</button></div>
+<div id="app" hidden><div id="aTop"></div><div id="aTh"></div><div id="aBody"></div></div><div id="edm" hidden></div>
+<script>
+let PIN=localStorage.getItem('wbRemPin')||'',ROLE='',S=null,es=null,OFF=0,live=false;
+const $=id=>document.getElementById(id);
+const E=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c]);
+function fmt(ms){const s=Math.max(0,Math.ceil(ms/1000)),h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=s%60;return h?h+':'+String(m).padStart(2,'0')+':'+String(x).padStart(2,'0'):m+':'+String(x).padStart(2,'0')}
+function showLogin(msg){$('app').hidden=true;$('login').hidden=false;$('err').textContent=msg||'';setTimeout(()=>$('pin').focus(),100)}
+async function login(p){try{const r=await fetch('/r/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({pin:p})});
+  if(r.status===429){showLogin('너무 여러 번 틀렸어요. 1분 뒤에 다시 해 주세요.');return}
+  if(r.status===503){showLogin('컴퓨터에서 휴대폰 리모컨이 꺼져 있어요.');return}
+  if(!r.ok){localStorage.removeItem('wbRemPin');showLogin(p?'비밀번호가 맞지 않아요.':'');return}
+  const j=await r.json();PIN=p;ROLE=j.role;localStorage.setItem('wbRemPin',p);$('login').hidden=true;$('app').hidden=false;conn()}
+ catch(e){showLogin('컴퓨터에 연결하지 못했어요. 같은 와이파이인지 확인해 주세요.')}}
+$('lgo').onclick=()=>login($('pin').value.trim());$('pin').addEventListener('keydown',e=>{if(e.key==='Enter')login($('pin').value.trim())});
+$('pin').addEventListener('input',e=>{const v=e.target.value.replace(/\D/g,'').slice(0,4);e.target.value=v;if(v.length===4)login(v)});
+function conn(){if(es)es.close();es=new EventSource('/r/events?pin='+encodeURIComponent(PIN));
+  es.onopen=()=>{live=true;draw()};
+  es.onmessage=ev=>{const d=JSON.parse(ev.data);if(d.bye){es.close();if(d.bye==='pin'){localStorage.removeItem('wbRemPin');showLogin('비밀번호가 바뀌었어요. 새 번호를 넣어 주세요.')}else showLogin('컴퓨터에서 휴대폰 리모컨을 껐어요.');return}
+    if(d.role)ROLE=d.role;S=d;OFF=(d.t||Date.now())-Date.now();if(d.cd&&d.cd.now)d.cd.off=d.cd.now-Date.now();draw()};
+  es.onerror=()=>{live=false;draw();es.close();setTimeout(()=>{fetch('/r/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({pin:PIN})}).then(r=>{if(r.status===403){localStorage.removeItem('wbRemPin');showLogin('비밀번호가 바뀌었어요. 새 번호를 넣어 주세요.')}else if(r.status===503)showLogin('컴퓨터에서 휴대폰 리모컨을 껐어요.');else conn()}).catch(()=>setTimeout(conn,2000))},1500)}}
+function cmd(c,a){if(navigator.vibrate)try{navigator.vibrate(12)}catch(e){}
+  fetch('/r/cmd',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({pin:PIN,c,a})}).then(r=>{if(r.status===403){localStorage.removeItem('wbRemPin');showLogin('비밀번호가 바뀌었어요.')}}).catch(()=>{})}
+function clock(){const d=new Date(Date.now()+OFF);return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')}
+function cdLeft(){const c=S&&S.cd;return c?c.end-(Date.now()+(c.off||0)):0}
+let lastTop='',lastBody='',lastTh='',lastCur='',OPEN=-1,PEND=false;
+const busy=()=>{const a=document.activeElement;return !!(a&&a.closest&&a.closest('#app')&&/^(SELECT|TEXTAREA|INPUT)$/.test(a.tagName))};
+function thBox(html,cls,ph){return '<div class="thw'+(cls?' '+cls:'')+'">'+(html?'<iframe data-h="1"></iframe>':'<div class="bk">'+E(ph||'')+'</div>')+'</div>'}
+function thDoc(h){return '<!DOCTYPE html><html><head><meta charset="utf-8"><link rel="stylesheet" href="/r/stage.css"><style>html,body{margin:0;height:100%;overflow:hidden;background:#000;cursor:default}body{display:grid;place-items:center}</style></head><body>'+h+'</body></html>'}
+function drawTh(s){const wy=window.scrollY;drawTh0(s);if(Math.abs(window.scrollY-wy)>1)window.scrollTo(0,wy)}
+function drawTh0(s){const T=$('aTh');
+  if(!s.on&&s.pre&&ROLE==='all'){const p=s.pre,h=(s.th||{}).cur||'';const key='P'+h+'\u0001'+p.i+p.sec;if(key===lastTh)return;lastTh=key;
+    T.innerHTML='<div class="lb"><span>미리 보기 · '+E(p.sec)+' ('+p.k+'/'+p.kn+')</span><span>'+(p.i+1)+' / '+p.n+'장 · 화면에는 안 나가요</span></div>'+(h?thBox(h):'<div class="sl">'+E(p.cur)+'</div>');
+    const f=T.querySelector('iframe');if(f)f.srcdoc=thDoc(h);return}
+  if(!s.on){if(lastTh!==''){T.innerHTML='';lastTh=''}return}
+  const th=s.th||{},cur=s.black?'':th.cur||'',nx=th.next||'';const key=(s.black?'B':'')+cur+'\u0001'+nx+'\u0001'+(s.next?1:0)+'\u0001'+s.i+'/'+s.n+s.sec;if(key===lastTh)return;lastTh=key;
+  const lab=(t,r)=>'<div class="lb"><span>'+t+'</span><span>'+(r||'')+'</span></div>';
+  T.innerHTML=lab('지금 · '+E(s.sec)+' ('+s.k+'/'+s.kn+')',(s.i+1)+' / '+s.n+'장')+(cur?thBox(cur):'<div class="sl'+(s.black?' blk':'')+'">'+(s.black?'검은 화면':E(s.cur)||' ')+'</div>')
+    +lab('다음'+(s.nsec?' · '+E(s.nsec):''))+(s.next?(nx?thBox(nx,'nx'):'<div class="sl nx">'+E(s.next)+'</div>'):'<div class="sl nx">마지막 장이에요</div>');
+  const hs=[cur,s.next?nx:''].filter(Boolean);T.querySelectorAll('iframe').forEach((f,k)=>{f.srcdoc=thDoc(hs[k])})}
+function secList(secs,ci,cc){return '<div class="list" id="lst">'+(secs||[]).map((x,j)=>'<div class="sec"><button data-c="'+cc+'" data-a="'+x.k+'" class="'+(x.on?'cur':'')+'">'+E(x.n)+'</button>'+((x.sl||[]).length>1?'<button class="tg" data-x="tg" data-j="'+j+'">'+(OPEN===j?'▴':'▾')+' '+x.sl.length+'</button>':'')+'</div>'+(OPEN===j?'<div class="sls">'+x.sl.map((y,q)=>'<button data-c="'+cc+'" data-a="'+y.i+'" class="'+(y.i===ci?'cur':'')+'">'+(q+1)+'. '+E(y.t)+'</button>').join('')+'</div>':'')).join('')+'</div>'}
+function lmSel(lm){return '<div class="lb"><span>방송(OBS) 모드 · 이 순서</span></div><div class="lm"><select id="lmS"><option value="">기본 ('+E(lm.def)+')</option>'+Object.entries(lm.opts||{}).map(([k,v])=>'<option value="'+E(k)+'"'+(lm.v===k?' selected':'')+'>'+E(v)+'</option>').join('')+'</select></div>'}
+function obsBox(o){return '<div class="box"><h4>OBS 원격 조정</h4>'+(o.on?'<div class="obsst">'+(o.stream?'<b>● 방송 중</b> · ':'')+(o.rec?'<b>● 녹화 중</b> · ':'')+'장면: '+E(o.cur||'-')+'</div><div class="g3">'+o.scenes.map(n=>'<button data-c="obsscene" data-a="'+E(n)+'" class="'+(n===o.cur?'on':'')+'">'+E(n)+'</button>').join('')+'</div><div class="g2b"><button data-c="obsout" data-a="'+(o.stream?'sstop':'sstart')+'" data-q="'+(o.stream?'OBS 방송을 끝낼까요?':'OBS 방송을 시작할까요?')+'" class="'+(o.stream?'warn':'')+'">'+(o.stream?'방송 끝':'방송 시작')+'</button><button data-c="obsout" data-a="'+(o.rec?'rstop':'rstart')+'" data-q="'+(o.rec?'녹화를 끝낼까요?':'녹화를 시작할까요?')+'" class="'+(o.rec?'warn':'')+'">'+(o.rec?'녹화 끝':'녹화 시작')+'</button></div>':'<div class="obsst">OBS에 연결되어 있지 않아요 (컴퓨터의 OBS 원격 조정 설정 확인)</div>')+'</div>'}
+function musBox(s){if(!(s.pls||[]).length)return '';const on=s.mpst&&s.mpst!=='stop';
+  return '<div class="box"><h4>재생 목록 (예배 전 음악)</h4><div class="g2b" style="grid-template-columns:1fr">'+s.pls.map(p=>'<button data-c="mpplay" data-a="'+E(p.id)+'" class="'+(on&&s.mpit===p.id?'on':'')+'">'+(on&&s.mpit===p.id?'♪ 재생 중 · ':'▶ ')+E(p.n)+'</button>').join('')+'</div>'
+   +(on?'<div class="g2b"><button data-c="mp">'+(s.mpst==='pause'?'계속 재생':'일시정지')+'</button><button data-c="mpstop" class="warn">멈춤 (서서히)</button></div>':'')+'</div>'}
+function draw(){const A=$('app');if(A.hidden)return;if(busy()){PEND=true;return}PEND=false;const s=S||{};let t='',b='';
+  t+='<div class="top"><span><span class="dot'+(live?'':' off')+'"></span>'+(live?(ROLE==='go'?'설교자 (넘기기만)':'방송 담당자'):'연결 끊김 · 다시 연결하는 중…')+'</span><span>'+(s.svcSec!=null?'<small style="color:#60a5fa;margin-right:8px">'+fmt(s.svcSec)+'</small>':'')+'<b id="clk">'+clock()+'</b></span></div>';
+  if(s.cd)t+='<div class="cd"><div style="font-size:12px;color:#b9a99a">카운트다운</div><b id="cdt">'+fmt(cdLeft())+'</b>'+(ROLE==='all'?'<div style="margin-top:6px"><button data-c="cdstop">카운트다운 멈추기</button></div>':'')+'</div>';
+  if(!s.on&&ROLE==='all'&&s.pre){const p=s.pre;
+    b+='<div class="g2b"><button data-c="pvstep" data-a="-1">◀ 앞장</button><button data-c="pvstep" data-a="1">뒷장 ▶</button></div>';
+    b+='<div class="g2b">'+(p.ed?'<button data-x="edit">✎ 이 장 고치기</button>':'<span></span>')+'<button data-c="start" data-a="'+p.i+'" data-q="이 장부터 발표를 시작할까요? (현장 화면에 바로 나가요)">이 장부터 발표 시작</button></div>';
+    if(p.lm)b+=lmSel(p.lm);
+    b+='<div style="margin-top:8px"><button class="pri" data-c="start" data-a="0" data-q="처음부터 발표를 시작할까요? (현장 화면에 바로 나가요)">▶ 처음부터 발표 시작</button></div>';
+    b+=musBox(s);if(s.obs)b+=obsBox(s.obs);
+    if(!s.cd)b+='<div style="margin-top:8px"><button data-c="cdgo">카운트다운 시작 (설정대로)</button></div>';
+    b+='<div class="lb"><span>순서 (누르면 미리 보기 · ▾는 장 목록)</span></div>'+secList(p.secs,p.i,'pv');}
+  else if(!s.on){b+='<div class="wait">아직 발표를 시작하지 않았어요.<br>컴퓨터에서 [▶ 발표 시작]을 누르면<br>여기에 화면이 나와요.</div>';
+    if(ROLE==='all'&&!s.cd)b+='<div style="margin-top:16px"><button data-c="cdgo">카운트다운 시작 (설정대로)</button></div>';}
+  else if(ROLE==='go'){const el=s.secT?Math.max(0,Math.floor((Date.now()+OFF-s.secT)/60000)):0;
+    b+='<div class="go"><div class="hint" style="margin-top:8px">'+clock()+' · 이 순서 '+el+'분 지남</div><button class="bigp" data-c="prev">◀ 이전</button><button class="pri bign" data-c="next">다음 ▶</button><div class="hint">화면 아무 데나 눌러도 다음</div></div>';}
+  else{
+    b+='<div class="g2"><button data-c="prev">◀ 이전</button><button class="pri" data-c="next">다음 ▶</button></div>';
+    b+='<div class="g2b"><button data-c="psec">◀ 이전 순서</button><button data-c="nsec">다음 순서 ▶</button></div>';
+    b+='<div class="g2b"><button data-c="black" class="'+(s.black?'warn':'')+'">'+(s.black?'검은 화면 끄기':'검은 화면')+'</button>'+(s.ed?'<button data-x="edit">✎ 이 장 고치기</button>':'<span></span>')+'</div>';
+    b+='<div class="g2b"><button data-c="logo" class="'+(s.logo?'warn':'')+'">'+(s.logo?'로고 끄기':'로고 화면')+'</button><button data-c="freeze" class="'+(s.freeze?'warn':'')+'">'+(s.freeze?'멈춤 풀기':'화면 멈춤')+'</button></div>';
+    {const _v=(s.sl||[]).map((x,k)=>({k,t:(x.t||'').trim()})).filter(x=>/^(\d+절|후렴)/.test(x.t));if(_v.length){b+='<div style="display:flex;flex-wrap:wrap;gap:6px;margin:6px 0">'+_v.slice(0,8).map(x=>'<button style="padding:6px 10px;font-size:12px" data-c="go" data-a="'+(s.i-s.k+1+x.k)+'">'+E(x.t.slice(0,6))+'</button>').join('')+'</div>';}}
+    if(ROLE==='all'){b+='<div style="display:flex;gap:6px;margin:6px 0"><input id="rMsgIn" placeholder="무대 메모" value="'+E(s.msg||'')+'" style="flex:1;min-width:0;padding:7px 9px;border-radius:8px;border:1px solid #353740;background:#141416;color:#eef0f4;font-size:13px"><button data-x="rmsg" style="width:auto;min-height:40px;padding:7px 11px;border-radius:8px">보내기</button>'+(s.msg?'<button data-x="rmsgclr" style="width:auto;min-height:40px;padding:7px 10px;border-radius:8px">지움</button>':'')+'</div>';
+    b+='<div style="display:flex;gap:6px;margin:6px 0"><input id="rUrgIn" placeholder="긴급문자(화면 하단)" value="'+E(s.urgent||'')+'" style="flex:1;min-width:0;padding:7px 9px;border-radius:8px;border:1px solid #353740;background:#141416;color:#eef0f4;font-size:13px"><button data-x="rurg" style="width:auto;min-height:40px;padding:7px 11px;border-radius:8px;background:#ef4444;color:#fff;border:none">송출</button>'+(s.urgent?'<button data-x="rurgclr" style="width:auto;min-height:40px;padding:7px 10px;border-radius:8px">내림</button>':'')+'</div>';}
+    if(s.low||s.stc!=null)b+='<div class="g2b">'+(s.low?'<button data-c="lowh" class="'+(s.low.hide?'warn':'')+'">'+(s.low.hide?'방송 자막 보이기':'방송 자막 숨기기')+'</button>':'<span></span>')+(s.stc!=null?'<button data-c="stcam" data-a="'+(s.stc?'0':'1')+'" class="'+(s.stc?'on':'')+'">현장 화면 카메라 '+(s.stc?'끄기':'켜기')+'</button>':'<span></span>')+'</div>';
+    if(s.lm)b+=lmSel(s.lm);
+    if(s.vid||s.mp)b+='<div class="g2b">'+(s.vid?'<button data-c="vid" class="'+(s.vid.play?'on':'pri')+'">'+(s.vid.play?'영상 멈춤':'영상 재생')+(s.vid.tt?' · '+E(s.vid.tt):'')+'</button>':'<span></span>')+(s.mp?'<button data-c="mp" class="'+(s.mp.play?'on':'')+'">'+(s.mp.play?'음악 일시정지':'음악 재생')+'</button>':'<span></span>')+'</div>';
+    if(s.cams&&s.cams.length)b+='<div class="lb"><span>카메라</span></div><div class="g3">'+s.cams.map(c=>'<button data-c="cam" data-a="'+E(c.id)+'" class="'+(c.id===s.cam?'on':'')+'">'+E(c.n)+'</button>').join('')+'</div>';
+    if(s.obs)b+=obsBox(s.obs);
+    if(!s.cd)b+='<div style="margin-top:8px"><button data-c="cdgo">카운트다운 시작 (설정대로)</button></div>';
+    b+='<div class="lb"><span>순서 (▾를 누르면 장 목록)</span></div>'+secList(s.secs,s.i,'go');
+    b+='<div class="lb"><span>모니터 메시지'+(s.msg?' · 지금: '+E(s.msg):'')+'</span></div><div class="msg"><input id="msgI" maxlength="80" placeholder="찬양팀·강단 모니터에 띄울 말"><button data-c="msg">띄우기</button>'+(s.msg?'<button data-c="msgclr">지우기</button>':'')+'</div>';
+  }
+  if(t!==lastTop){lastTop=t;$('aTop').innerHTML=t}
+  drawTh(s);
+  if(b!==lastBody){const wy=window.scrollY,L=$('lst'),sc=L?L.scrollTop:0;lastBody=b;$('aBody').innerHTML=b;const L2=$('lst');
+    if(L2){L2.scrollTop=sc;const c=L2.querySelector('.cur');const ck=c?c.dataset.a+'|'+c.textContent:'';
+      /* 지금 순서가 바뀌었을 때만, 목록 칸 안에서만 가운데로 (휴대폰 화면 전체는 움직이지 않게) */
+      if(c&&ck!==lastCur){const lr=L2.getBoundingClientRect(),cr=c.getBoundingClientRect();L2.scrollTop+=cr.top-lr.top-(L2.clientHeight-c.offsetHeight)/2}
+      lastCur=ck}
+    if(Math.abs(window.scrollY-wy)>1)window.scrollTo(0,wy)}}
+document.addEventListener('focusout',()=>setTimeout(()=>{if(PEND&&!busy())draw()},50));
+document.addEventListener('change',e=>{if(e.target.id==='lmS'){cmd('lmode',e.target.value);e.target.blur()}});
+function openEdit(){const s=(S&&!S.on&&S.pre)?S.pre:(S||{}),d=s.ed;if(!d)return;const M=$('edm');
+  M.innerHTML='<div class="in"><h3 style="margin:0 0 6px;font-size:16px">이 장 고치기</h3><div class="hint" style="text-align:left;margin:0 0 6px">'+E(s.sec)+' · '+(s.i+1)+'번째 장'+(d.kind==='blk'?' · 빈 줄을 넣으면 장이 나뉘어요':'')+'</div>'
+   +(d.kind==='person'?'<label>첫째 줄</label><input id="e1" value="'+E(d.t1)+'"><label>둘째 줄</label><input id="e2" value="'+E(d.t2)+'">':'<textarea id="et">'+E(d.text)+'</textarea>')
+   +'<div class="g2b"><button data-x="ecancel">취소</button><button class="pri" data-x="esave">고치기</button></div></div>';
+  M.hidden=false;M.dataset.i=s.i;M.dataset.id=s.id||'';M.dataset.k=d.kind;setTimeout(()=>{const x=$('et')||$('e1');if(x)x.focus()},50)}
+document.addEventListener('click',e=>{if($('app').hidden)return;
+  const x=e.target.closest('[data-x]');
+  if(x){const k=x.dataset.x;if(k==='tg'){const j=+x.dataset.j;OPEN=OPEN===j?-1:j;lastBody='';draw();return}
+    if(k==='edit'){openEdit();return}if(k==='ecancel'){$('edm').hidden=true;draw();return}
+    if(k==='esave'){const M=$('edm'),o={i:+M.dataset.i};if(M.dataset.id)o.id=M.dataset.id;if(M.dataset.k==='person'){o.t1=$('e1').value;o.t2=$('e2').value}else{o.text=$('et').value;if(!o.text.trim()){alert('글이 비어 있어요');return}}cmd('edit',JSON.stringify(o));M.hidden=true;draw();return}
+    if(k==='rmsg'){const i=$('rMsgIn');cmd('msg',i?i.value.trim():'');if(i)i.blur();return}
+    if(k==='rmsgclr'){cmd('msg','');return}
+    if(k==='rurg'){const i=$('rUrgIn');cmd('urgent',i?i.value.trim():'');if(i)i.blur();return}
+    if(k==='rurgclr'){cmd('urgent','');return}
+    return}
+  if(e.target.closest('#edm'))return;
+  const b=e.target.closest('button[data-c]');
+  if(!b){if(ROLE==='go'&&S&&S.on&&!e.target.closest('input,select,.top'))cmd('next');return}
+  const c=b.dataset.c;if(b.dataset.q&&!confirm(b.dataset.q))return;
+  if(c==='msg'){const v=$('msgI').value.trim();if(!v)return;cmd('msg',v);$('msgI').value='';$('msgI').blur();return}
+  if(c==='msgclr'){cmd('msg','');return}cmd(c,b.dataset.a)});
+setInterval(()=>{const c=$('clk');if(c)c.textContent=clock();const t=$('cdt');if(t)t.textContent=fmt(cdLeft())},250);
+if(PIN)login(PIN);else showLogin('');
+</script>
+</body></html>

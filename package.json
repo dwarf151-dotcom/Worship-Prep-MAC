@@ -1,0 +1,106 @@
+{
+  "name": "worship-prep-mac",
+  "productName": "WorshipPrep",
+  "version": "1.9.52",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "build": "electron-builder --mac",
+    "build:mac": "electron-builder --mac",
+    "build:win": "electron-builder --win"
+  },
+  "build": {
+    "appId": "kr.church.worshipprep.common",
+    "publish": [
+      {
+        "provider": "github",
+        "owner": "dwarf151-dotcom",
+        "repo": "Worship-Prep-MAC",
+        "releaseType": "release"
+      }
+    ],
+    "files": [
+      "main.js",
+      "preload.js",
+      "app/**/*",
+      "node_modules/**/*"
+    ],
+    "win": {
+      "target": [
+        "nsis",
+        "portable"
+      ],
+      "icon": "build/icon.ico",
+      "verifyUpdateCodeSignature": false
+    },
+    "portable": {
+      "artifactName": "WorshipPrep_Portable_${version}.exe"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "installerIcon": "build/icon.ico",
+      "uninstallerIcon": "build/icon.ico",
+      "createDesktopShortcut": true,
+      "shortcutName": "예배 도우미",
+      "artifactName": "WorshipPrep_Setup_${version}.exe"
+    },
+    "directories": {
+      "buildResources": "build"
+    },
+    "extraResources": [
+      {
+        "from": "data",
+        "to": "data",
+        "filter": [
+          "**/*"
+        ]
+      },
+      {
+        "from": "app/templates",
+        "to": "templates",
+        "filter": [
+          "**/*"
+        ]
+      }
+    ],
+    "asarUnpack": [
+      "node_modules/ffmpeg-static/**"
+    ],
+    "mac": {
+      "target": [
+        {
+          "target": "dmg",
+          "arch": [
+            "arm64",
+            "x64"
+          ]
+        },
+        {
+          "target": "zip",
+          "arch": [
+            "arm64",
+            "x64"
+          ]
+        }
+      ],
+      "icon": "build/icon.png",
+      "category": "public.app-category.utilities",
+      "identity": null,
+      "artifactName": "WorshipPrep_Mac_${arch}_${version}.${ext}"
+    },
+    "dmg": {
+      "title": "예배 도우미 ${version}"
+    }
+  },
+  "devDependencies": {
+    "electron": "^45.8.0",
+    "electron-builder": "^26.18.0"
+  },
+  "dependencies": {
+    "electron-updater": "^6.8.11",
+    "ffmpeg-static": "^5.2.0"
+  },
+  "description": "WorshipPrep (예배 도우미) — 공용 예배 자막·발표 프로그램 (macOS/Windows)",
+  "author": "WorshipPrep"
+}

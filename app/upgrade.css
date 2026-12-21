@@ -1,0 +1,4167 @@
+/* WorshipPrep v1.4 — 1번 시안 실제 추출 색상(뉴트럴 다크 차콜 #141416/#161618/#1e1f24) 적용 */
+:root, :root[data-theme="dark"], :root[data-theme="light"] {
+  color-scheme: dark !important;
+  --bg: #141416 !important;
+  --panel: #1b1c20 !important;
+  --line: #2e3037 !important;
+  --ink: #eef0f4 !important;
+  --mute: #9a9da8 !important;
+  --red: #ef4444 !important;
+  --redd: #dc2626 !important;
+  --soft: #24252a !important;
+  --gold: #3b82f6 !important;
+  --ok: #22c55e;
+  --amber: #f59e0b;
+}
+
+body {
+  background: var(--bg) !important;
+  color: var(--ink) !important;
+  font-family: "Pretendard", "Noto Sans KR", "Malgun Gothic", "맑은 고딕", system-ui, sans-serif !important;
+  -webkit-font-smoothing: antialiased;
+}
+
+h1, h2, h3 {
+  font-family: "Pretendard", "Noto Sans KR", "Malgun Gothic", system-ui, sans-serif !important;
+  font-weight: 700 !important;
+  letter-spacing: -0.01em;
+}
+
+/* Header & status strip (remove leftover warm-brown bar) */
+header {
+  background: #161618 !important;
+  border-bottom: 1px solid var(--line) !important;
+}
+header h1 b { color: #eef0f4 !important; }
+.dbar, .sbar, .statusbar, .subbar, #dataBar, #srcBar {
+  background: #1b1c20 !important;
+  border-bottom: 1px solid var(--line) !important;
+  color: var(--mute) !important;
+}
+
+/* Buttons — DO NOT overwrite background-image thumbnail buttons (.bgb, .th, .sw, etc.) */
+button:not(.bgb):not(.sw):not(.th):not([style*="background-image"]):not([style*="url("]):not([style*="background:"]) {
+  background: #24252a;
+  color: #eef0f4;
+  border: 1px solid #353740;
+  border-radius: 7px;
+  transition: background .15s, border-color .15s;
+}
+button:not(.bgb):not(.sw):not(.th):not([style*="background-image"]):not([style*="url("]):not([style*="background:"]):hover {
+  background: #2e3037;
+  border-color: #4b4e5a;
+}
+button.pri, #bExport, #bPres.on {
+  background: #ef4444 !important;
+  border-color: #ef4444 !important;
+  color: #fff !important;
+  font-weight: 700 !important;
+}
+button.pri:hover, #bExport:hover {
+  background: #dc2626 !important;
+}
+/* Ensure background thumbnails remain visible */
+button.bgb, .bgs button, .bgGrid button {
+  background-color: transparent !important;
+  background-size: cover !important;
+  background-position: center !important;
+}
+
+input, select, textarea {
+  background: #141416 !important;
+  color: #eef0f4 !important;
+  border: 1px solid #353740 !important;
+  border-radius: 7px !important;
+}
+input:focus, select:focus, textarea:focus {
+  border-color: #3b82f6 !important;
+  outline: none !important;
+  box-shadow: 0 0 0 2px rgba(59,130,246,.25) !important;
+}
+
+/* Live & preview borders */
+.live, .is-live, [data-live="1"] {
+  box-shadow: 0 0 0 2px #ef4444, 0 0 14px rgba(239,68,68,.25) !important;
+}
+.sel, .selected, .active {
+  border-color: #3b82f6 !important;
+}
+
+/* Upgrade panel & bar */
+#wpUpBtn {
+  background: #24252a !important;
+  color: #eef0f4 !important;
+  border: 1px solid #3b82f6 !important;
+  font-weight: 600 !important;
+}
+#wpUpBtn:hover { background: #2e3037 !important; }
+
+#wpUpBar {
+  position: fixed; left: 12px; bottom: 12px; z-index: 9980;
+  display: none; align-items: center; gap: 10px;
+  background: #161618; color: #eef0f4;
+  padding: 7px 12px; border-radius: 10px; font-size: 12px;
+  box-shadow: 0 8px 28px rgba(0,0,0,.5);
+  border: 1px solid #2e3037;
+}
+#wpUpBar.on { display: flex; }
+#wpUpBar .wp-badge {
+  padding: 2px 8px; border-radius: 999px; font-weight: 700; font-size: 11px;
+  background: #24252a; color: #eef0f4; border: 1px solid #353740;
+}
+#wpUpBar .wp-badge.reh { background: #f59e0b; color: #141416; border-color: #f59e0b; }
+#wpUpBar .wp-badge.emg { background: #ef4444; color: #fff; border-color: #ef4444; }
+#wpUpBar .wp-badge.cam { background: #22c55e; color: #141416; border-color: #22c55e; }
+
+#wpUpOverlay {
+  position: fixed; inset: 0; background: rgba(0,0,0,.72);
+  z-index: 9995; display: none; align-items: center; justify-content: center; padding: 16px;
+}
+#wpUpOverlay.on { display: flex; }
+#wpUpModal {
+  width: min(1020px, 96vw); max-height: 90vh;
+  background: #141416; color: #eef0f4;
+  border-radius: 12px; border: 1px solid #2e3037;
+  box-shadow: 0 24px 64px rgba(0,0,0,.65);
+  display: flex; flex-direction: column; overflow: hidden;
+}
+#wpUpModal header {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 12px 18px; background: #161618; border-bottom: 1px solid #2e3037;
+}
+#wpUpModal header h2 { margin: 0; font-size: 17px; color: #eef0f4; }
+.wp-tabs {
+  display: flex; flex-wrap: wrap; gap: 6px; padding: 10px 14px;
+  background: #161618; border-bottom: 1px solid #2e3037;
+}
+.wp-tabs button {
+  background: #24252a !important; color: #cbd0da !important;
+  border: 1px solid #353740 !important; border-radius: 7px !important;
+  padding: 6px 12px; min-height: 34px; font-size: 12px;
+}
+.wp-tabs button.on {
+  background: #3b82f6 !important; color: #fff !important;
+  border-color: #3b82f6 !important; font-weight: 700 !important;
+}
+.wp-body { padding: 16px 18px; overflow: auto; flex: 1; font-size: 13px; line-height: 1.55; }
+.wp-card {
+  background: #1b1c20; border: 1px solid #2e3037;
+  border-radius: 10px; padding: 14px 16px; margin-bottom: 12px;
+}
+.wp-card h3 { margin: 0 0 10px; font-size: 14px; color: #eef0f4; }
+.wp-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 8px; }
+.wp-row label { display: inline-flex; align-items: center; gap: 6px; margin: 0; color: #cbd0da; font-size: 12px; }
+.wp-row input[type="checkbox"] { width: auto; }
+.wp-row input[type="range"] { width: 110px; padding: 0; border: none; background: transparent; }
+.wp-row input[type="color"] { width: 44px; height: 34px; padding: 2px; }
+.wp-input, .wp-select, .wp-textarea { width: auto; font-size: 13px; padding: 7px 10px; }
+.wp-textarea { width: 100%; min-height: 78px; resize: vertical; }
+
+.wp-btn { padding: 6px 12px; min-height: 34px; font-size: 12px; font-weight: 600; }
+.wp-btn.pri { background: #3b82f6 !important; border-color: #3b82f6 !important; color: #fff !important; }
+.wp-btn.ok { background: #16a34a !important; border-color: #16a34a !important; color: #fff !important; }
+.wp-btn.warn { background: #f59e0b !important; border-color: #f59e0b !important; color: #141416 !important; }
+.wp-btn.err { background: #ef4444 !important; border-color: #ef4444 !important; color: #fff !important; }
+
+.wp-log {
+  background: #101115; color: #cbd0da; border: 1px solid #2e3037;
+  border-radius: 8px; padding: 10px 12px; font-family: ui-monospace, Menlo, Consolas, monospace;
+  font-size: 12px; max-height: 200px; overflow: auto; white-space: pre-wrap;
+}
+.wp-word { display: inline-block; padding: 1px 4px; border-radius: 4px; cursor: pointer; border-right: 2px dashed #3b82f6; margin-right: 2px; }
+.wp-word:hover { background: rgba(59,130,246,.22); }
+.wp-list { display: flex; flex-direction: column; gap: 6px; max-height: 240px; overflow: auto; }
+.wp-item { display: flex; align-items: center; gap: 8px; background: #24252a; border: 1px solid #2e3037; border-radius: 8px; padding: 7px 10px; font-size: 12px; }
+.wp-item input[type="checkbox"] { width: auto; }
+.wp-item.skip { opacity: .45; text-decoration: line-through; }
+
+#wpCtxMenu {
+  position: fixed; z-index: 9998; background: #161618; color: #eef0f4;
+  border: 1px solid #2e3037; border-radius: 10px; padding: 6px;
+  min-width: 195px; box-shadow: 0 16px 40px rgba(0,0,0,.6); display: none;
+}
+#wpCtxMenu.on { display: block; }
+#wpCtxMenu button {
+  width: 100%; text-align: left; background: transparent !important; border: none !important;
+  color: #eef0f4 !important; padding: 7px 10px; min-height: 32px; border-radius: 6px; font-size: 12px;
+}
+#wpCtxMenu button:hover { background: #24252a !important; color: #60a5fa !important; }
+
+.wp-ok { color: #4ade80; font-weight: 600; }
+.wp-warn { color: #fbbf24; font-weight: 600; }
+.wp-bad { color: #f87171; font-weight: 600; }
+
+::-webkit-scrollbar { width: 8px; height: 8px; }
+::-webkit-scrollbar-track { background: #101115; }
+::-webkit-scrollbar-thumb { background: #2e3037; border-radius: 999px; }
+::-webkit-scrollbar-thumb:hover { background: #434652; }
+
+/* WP_V15_UI — 준비/송출 모드 전환, 항목별 색상 띠, 하단 단축키 바 */
+#wpModeSwitch {
+  display: inline-flex; align-items: center; background: #101115;
+  border: 1px solid #2e3037; border-radius: 8px; padding: 2px; gap: 2px;
+}
+#wpModeSwitch button {
+  border: none !important; background: transparent !important; color: #9a9da8 !important;
+  padding: 5px 11px !important; min-height: 30px !important; font-size: 12px !important;
+  font-weight: 600 !important; border-radius: 6px !important; cursor: pointer;
+}
+#wpModeSwitch button.on {
+  background: #24252a !important; color: #eef0f4 !important;
+}
+#wpModeSwitch button.on.live {
+  background: #ef4444 !important; color: #fff !important;
+}
+
+/* Color-coded category stripes on existing worship order list */
+.wp-cat-song   { border-left: 4px solid #3b82f6 !important; }
+.wp-cat-bible  { border-left: 4px solid #22c55e !important; }
+.wp-cat-prayer { border-left: 4px solid #eab308 !important; }
+.wp-cat-video  { border-left: 4px solid #a855f7 !important; }
+
+/* Persistent 1-line bottom shortcut bar */
+#wpShortcutBar {
+  position: fixed; left: 0; right: 0; bottom: 0; height: 28px; z-index: 9975;
+  background: #101115; border-top: 1px solid #2e3037; color: #9a9da8;
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 0 14px; font-size: 11px; user-select: none;
+}
+#wpShortcutBar b { color: #eef0f4; background: #24252a; padding: 1px 5px; border-radius: 4px; border: 1px solid #353740; margin-right: 3px; font-weight: 600; }
+body { padding-bottom: 30px !important; }
+#wpUpBar { bottom: 36px !important; }
+
+/* Live Broadcast Console overlay when 송출 모드 is active */
+#wpLiveConsole {
+  display: none; position: fixed; top: 58px; left: 0; right: 0; bottom: 28px;
+  z-index: 9960; background: #141416; color: #eef0f4;
+  grid-template-columns: 245px 1fr 275px; gap: 10px; padding: 10px 12px;
+  box-sizing: border-box;
+}
+body.wp-live-mode #wpLiveConsole { display: grid; }
+.wpl-col {
+  background: #1b1c20; border: 1px solid #2e3037; border-radius: 10px;
+  display: flex; flex-direction: column; overflow: hidden; padding: 10px;
+}
+.wpl-h {
+  font-size: 12px; font-weight: 700; color: #9a9da8; margin: 0 0 8px;
+  display: flex; justify-content: space-between; align-items: center;
+}
+.wpl-list { flex: 1; overflow: auto; display: flex; flex-direction: column; gap: 5px; }
+.wpl-it {
+  background: #24252a; border: 1px solid #2e3037; border-radius: 7px;
+  padding: 8px 10px; font-size: 12px; cursor: pointer;
+  display: flex; align-items: center; justify-content: space-between; gap: 6px;
+}
+.wpl-it:hover { border-color: #4b4e5a; }
+.wpl-it.live { border-color: #ef4444; background: #26191a; }
+.wpl-it.next { border-color: #3b82f6; background: #19202a; }
+.wpl-it.skip { opacity: .4; text-decoration: line-through; }
+.wpl-tag { font-size: 10px; font-weight: 800; padding: 1px 6px; border-radius: 999px; flex-shrink: 0; }
+.wpl-tag.live { background: #ef4444; color: #fff; }
+.wpl-tag.next { background: #3b82f6; color: #fff; }
+
+.wpl-mons { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 10px; }
+.wpl-mon {
+  background: #0d0d0f; border: 2px solid #2e3037; border-radius: 10px;
+  aspect-ratio: 16/9; display: flex; flex-direction: column;
+  align-items: center; justify-content: center; padding: 14px; text-align: center;
+  position: relative; overflow: hidden;
+}
+.wpl-mon.pv { border-color: #3b82f6; }
+.wpl-mon.lv { border-color: #ef4444; }
+.wpl-mon-lbl {
+  position: absolute; top: 8px; left: 10px; font-size: 10px; font-weight: 800;
+  padding: 2px 7px; border-radius: 999px; color: #fff;
+}
+.wpl-mon.pv .wpl-mon-lbl { background: #3b82f6; }
+.wpl-mon.lv .wpl-mon-lbl { background: #ef4444; }
+.wpl-mon-txt { font-size: 19px; font-weight: 700; line-height: 1.45; white-space: pre-wrap; max-height: 100%; overflow: hidden; }
+
+.wpl-grid {
+  flex: 1; overflow: auto; display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 7px; align-content: start;
+}
+.wpl-card {
+  background: #24252a; border: 2px solid #2e3037; border-radius: 8px;
+  padding: 8px 9px; font-size: 12px; cursor: pointer; min-height: 68px;
+  display: flex; flex-direction: column; gap: 5px;
+}
+.wpl-card:hover { border-color: #4b4e5a; }
+.wpl-card.live { border-color: #ef4444; }
+.wpl-card.next { border-color: #3b82f6; }
+.wpl-vb {
+  display: inline-block; font-size: 10px; font-weight: 700; padding: 1px 6px;
+  border-radius: 4px; width: fit-content; background: #353740; color: #eef0f4;
+}
+.wpl-vb.v1 { background: #1e3a8a; color: #bfdbfe; }
+.wpl-vb.v2 { background: #14532d; color: #bbf7d0; }
+.wpl-vb.ch { background: #581c87; color: #e9d5ff; }
+
+.wpl-ctrl3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 6px; margin-bottom: 10px; }
+.wpl-ctrl3 button { padding: 12px 4px; font-size: 12px; font-weight: 800; }
+.wpl-ctrl3 button.on { background: #f59e0b !important; color: #141416 !important; border-color: #f59e0b !important; }
+.wpl-timer-box {
+  background: #101115; border: 1px solid #2e3037; border-radius: 8px;
+  padding: 10px 12px; display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;
+}
+.wpl-timer-box b { font-size: 20px; color: #60a5fa; font-variant-numeric: tabular-nums; }
+
+/* WP_V15_SCROLL_FIX — 송출 모드 시 배경 스크롤 잠금 및 준비 모드 완전히 숨김 */
+html.wp-live-lock, body.wp-live-mode {
+  overflow: hidden !important;
+  height: 100vh !important;
+  max-height: 100vh !important;
+}
+body.wp-live-mode > *:not(header):not(#wpLiveConsole):not(#wpShortcutBar):not(#wpUpOverlay):not(#wpCtxMenu):not(#wpUpBar) {
+  visibility: hidden !important;
+  pointer-events: none !important;
+}
+body.wp-live-mode #wpLiveConsole {
+  top: var(--wp-hdr-h, 58px) !important;
+  bottom: 28px !important;
+  background: #141416 !important;
+  overflow: hidden !important;
+}
+body.wp-live-mode header {
+  position: fixed !important;
+  top: 0; left: 0; right: 0;
+  z-index: 9976 !important;
+}
+
+/* WP_V16_UX — 시선 중심(미리보기 중앙), 상단 메뉴 드롭다운, 화살표 자동 숨김, 설정 탭(글자/배경/영상), 하단 고정 제어 바 */
+
+/* 1. 준비 모드 시선 중심을 가운데 '미리보기'로 이동: [예배 순서] | [미리보기(중앙)] | [세부 설정(우측)] */
+body:not(.wp-live-mode) .ebody.side {
+  display: grid !important;
+  grid-template-columns: minmax(0, 1.15fr) 12px minmax(330px, var(--wp-epw, 460px)) !important;
+  gap: 6px !important;
+  align-items: start !important;
+}
+body:not(.wp-live-mode) .ebody.side > .epv {
+  grid-column: 1 !important;
+  grid-row: 1 !important;
+  order: 1 !important;
+  position: sticky !important;
+  top: 10px !important;
+  max-height: calc(100vh - 76px) !important;
+  padding: 10px !important;
+  background: #161618 !important;
+  border: 1px solid #2e3037 !important;
+  border-radius: 10px !important;
+}
+body:not(.wp-live-mode) .ebody.side > .vsplit {
+  grid-column: 2 !important;
+  grid-row: 1 !important;
+  order: 2 !important;
+}
+body:not(.wp-live-mode) .ebody.side > .eform {
+  grid-column: 3 !important;
+  grid-row: 1 !important;
+  order: 3 !important;
+  padding: 10px !important;
+  background: #161618 !important;
+  border: 1px solid #2e3037 !important;
+  border-radius: 10px !important;
+}
+body:not(.wp-live-mode) .ebody.side #pv {
+  grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)) !important;
+  gap: 10px !important;
+}
+@media (max-width: 1120px) {
+  body:not(.wp-live-mode) .ebody.side {
+    display: flex !important;
+    flex-direction: column !important;
+  }
+  body:not(.wp-live-mode) .ebody.side > .epv {
+    position: static !important;
+    max-height: none !important;
+    width: 100% !important;
+  }
+  body:not(.wp-live-mode) .ebody.side > .eform {
+    width: 100% !important;
+  }
+  body:not(.wp-live-mode) .ebody.side > .vsplit {
+    display: none !important;
+  }
+}
+
+/* 2. 상단 헤더 단순화: 메뉴 드롭다운 */
+.wp-hdr-menu-wrap {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+}
+#wpHeaderMenuBtn {
+  background: #24252a !important;
+  color: #eef0f4 !important;
+  border: 1px solid #353740 !important;
+  padding: 6px 12px !important;
+  font-size: 13px !important;
+  font-weight: 600 !important;
+  border-radius: 7px !important;
+  cursor: pointer;
+}
+#wpHeaderMenuBtn:hover, #wpHeaderMenuBtn.on {
+  background: #2e3037 !important;
+  border-color: #3b82f6 !important;
+}
+#wpHeaderMenuDrop {
+  display: none;
+  position: absolute;
+  top: calc(100% + 6px);
+  right: 0;
+  min-width: 170px;
+  background: #1b1c20;
+  border: 1px solid #2e3037;
+  border-radius: 10px;
+  padding: 6px;
+  box-shadow: 0 14px 36px rgba(0, 0, 0, .65);
+  z-index: 9990;
+  flex-direction: column;
+  gap: 4px;
+}
+#wpHeaderMenuDrop.on {
+  display: flex;
+}
+#wpHeaderMenuDrop button {
+  width: 100% !important;
+  text-align: left !important;
+  justify-content: flex-start !important;
+  background: transparent !important;
+  border: 1px solid transparent !important;
+  color: #eef0f4 !important;
+  padding: 8px 10px !important;
+  min-height: 34px !important;
+  border-radius: 7px !important;
+  font-size: 13px !important;
+}
+#wpHeaderMenuDrop button:hover {
+  background: #24252a !important;
+  border-color: #353740 !important;
+  color: #60a5fa !important;
+}
+
+/* 3. 예배 순서 줄의 ▲ ▼ 버튼 자동 숨김 (마우스 호버/선택 시에만 표시) + LIVE/NEXT 배지 */
+#list li {
+  position: relative;
+}
+#list li .mv {
+  opacity: 0 !important;
+  pointer-events: none !important;
+  max-width: 0 !important;
+  width: 0 !important;
+  min-width: 0 !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  border-width: 0 !important;
+  overflow: hidden !important;
+  transition: opacity .12s ease, max-width .12s ease;
+}
+#list li:hover .mv,
+#list li.on .mv,
+#list li:focus-within .mv {
+  opacity: 1 !important;
+  pointer-events: auto !important;
+  max-width: 30px !important;
+  width: 26px !important;
+  min-width: 26px !important;
+  padding: 2px 4px !important;
+  border-width: 1px !important;
+}
+#list li .wp-ord-badge {
+  font-size: 10px;
+  font-weight: 800;
+  padding: 1px 6px;
+  border-radius: 999px;
+  flex-shrink: 0;
+  letter-spacing: 0.02em;
+}
+#list li .wp-ord-badge.live {
+  background: #ef4444;
+  color: #fff;
+}
+#list li .wp-ord-badge.next {
+  background: #3b82f6;
+  color: #fff;
+}
+
+/* 4. 세부 설정 탭 (글자 / 배경 / 영상 / 전체) */
+#wpFormTabs {
+  display: flex;
+  gap: 4px;
+  margin-bottom: 10px;
+  padding: 3px;
+  background: #101115;
+  border: 1px solid #2e3037;
+  border-radius: 8px;
+}
+#wpFormTabs button {
+  flex: 1;
+  border: none !important;
+  background: transparent !important;
+  color: #9a9da8 !important;
+  padding: 6px 8px !important;
+  min-height: 32px !important;
+  font-size: 12px !important;
+  font-weight: 600 !important;
+  border-radius: 6px !important;
+  cursor: pointer;
+}
+#wpFormTabs button.on {
+  background: #3b82f6 !important;
+  color: #fff !important;
+  font-weight: 700 !important;
+}
+#wpFormTabs button.dim {
+  opacity: 0.45;
+}
+.wp-tab-hidden {
+  display: none !important;
+}
+
+/* 5. 준비 모드에서도 우측 하단 상시 고정 실전 제어 바 (BLACK / LOGO / FREEZE + 경과 타이머) */
+#wpPrepQuickDock {
+  position: fixed;
+  right: 14px;
+  bottom: 34px;
+  z-index: 9974;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 10px;
+  background: rgba(22, 22, 24, 0.96);
+  border: 1px solid #2e3037;
+  border-radius: 10px;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, .55);
+  backdrop-filter: none;
+}
+body.wp-live-mode #wpPrepQuickDock {
+  display: none !important;
+}
+#wpPrepQuickDock .wp-qd-time {
+  font-size: 13px;
+  font-weight: 700;
+  color: #60a5fa;
+  font-variant-numeric: tabular-nums;
+  padding: 0 6px 0 2px;
+  border-right: 1px solid #2e3037;
+  margin-right: 2px;
+}
+#wpPrepQuickDock button {
+  padding: 5px 10px !important;
+  min-height: 28px !important;
+  font-size: 11px !important;
+  font-weight: 800 !important;
+  border-radius: 6px !important;
+  background: #24252a !important;
+  border: 1px solid #353740 !important;
+  color: #eef0f4 !important;
+  cursor: pointer;
+}
+#wpPrepQuickDock button:hover {
+  background: #2e3037 !important;
+  border-color: #4b4e5a !important;
+}
+#wpPrepQuickDock button.on {
+  background: #f59e0b !important;
+  color: #141416 !important;
+  border-color: #f59e0b !important;
+}
+#wpPrepQuickDock button[data-qd="black"].on {
+  background: #ef4444 !important;
+  color: #fff !important;
+  border-color: #ef4444 !important;
+}
+body:not(.wp-live-mode) {
+  padding-bottom: 76px !important;
+}
+
+/* WP_V161_PRES_AND_NOBAR — 하단 LIVE/예배/현재장/초기화/도구 바 제거 및 발표 창(#pres) 다크 차콜 리디자인 */
+
+#wpUpBar {
+  display: none !important;
+  visibility: hidden !important;
+  pointer-events: none !important;
+}
+
+/* 발표 창(#pres) 전체 배경·계층 */
+#pres {
+  z-index: 9992 !important;
+  background: #141416 !important;
+  color: #eef0f4 !important;
+  font-family: "Pretendard", "Noto Sans KR", "Malgun Gothic", system-ui, sans-serif !important;
+}
+#pres[hidden] {
+  display: none !important;
+}
+
+/* 상단 바 (.pbar) */
+#pres .pbar {
+  background: #161618 !important;
+  border-bottom: 1px solid #2e3037 !important;
+  padding: 10px 18px !important;
+  gap: 10px 12px !important;
+  align-items: center !important;
+}
+#pres .pbar #pWhere {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 6px !important;
+  background: rgba(239, 68, 68, 0.14) !important;
+  border: 1px solid rgba(239, 68, 68, 0.45) !important;
+  color: #f87171 !important;
+  font-size: 13px !important;
+  font-weight: 700 !important;
+  padding: 4px 10px !important;
+  border-radius: 999px !important;
+}
+#pres .pbar #pCnt,
+#pres .pbar #pClock {
+  color: #cbd0da !important;
+  font-size: 13px !important;
+  font-weight: 600 !important;
+  font-variant-numeric: tabular-nums !important;
+  background: #1b1c20 !important;
+  border: 1px solid #2e3037 !important;
+  padding: 4px 10px !important;
+  border-radius: 7px !important;
+}
+#pres .pb {
+  display: flex !important;
+  flex-wrap: wrap !important;
+  gap: 6px !important;
+  margin-left: auto !important;
+}
+#pres .pb button,
+#pres .obsbar button,
+#pres .lvbar button,
+#pres .cambar button {
+  background: #24252a !important;
+  border: 1px solid #353740 !important;
+  color: #eef0f4 !important;
+  font-size: 13px !important;
+  font-weight: 600 !important;
+  padding: 6px 12px !important;
+  min-height: 34px !important;
+  border-radius: 7px !important;
+}
+#pres .pb button:hover,
+#pres .obsbar button:hover,
+#pres .lvbar button:hover,
+#pres .cambar button:hover {
+  background: #2e3037 !important;
+  border-color: #4b4e5a !important;
+}
+#pres .pb button.pri {
+  background: #ef4444 !important;
+  border-color: #ef4444 !important;
+  color: #fff !important;
+  font-weight: 700 !important;
+}
+#pres .pb button.pri:hover {
+  background: #dc2626 !important;
+}
+#pres .pb button.on {
+  background: #f59e0b !important;
+  border-color: #f59e0b !important;
+  color: #141416 !important;
+  font-weight: 700 !important;
+}
+#pres .pb button.del {
+  color: #f87171 !important;
+  border-color: rgba(239, 68, 68, 0.4) !important;
+}
+#pres .pb button.del:hover {
+  background: rgba(239, 68, 68, 0.16) !important;
+}
+
+/* 모니터 메시지 줄 (.pmsg) */
+#pres .pmsg {
+  background: #1b1c20 !important;
+  border-bottom: 1px solid #2e3037 !important;
+  padding: 8px 18px !important;
+  gap: 8px !important;
+}
+#pres .pmsg label {
+  color: #9a9da8 !important;
+  font-size: 12px !important;
+  font-weight: 700 !important;
+  margin: 0 !important;
+}
+#pres .pmsg input {
+  background: #141416 !important;
+  border: 1px solid #353740 !important;
+  color: #eef0f4 !important;
+  border-radius: 7px !important;
+  padding: 6px 10px !important;
+  font-size: 13px !important;
+}
+#pres .pmsg button {
+  padding: 6px 12px !important;
+  min-height: 32px !important;
+  font-size: 12px !important;
+  border-radius: 7px !important;
+}
+#pres .pmsg button.pri {
+  background: #3b82f6 !important;
+  border-color: #3b82f6 !important;
+  color: #fff !important;
+}
+#pres .hint {
+  color: #9a9da8 !important;
+}
+
+/* 중앙 모니터 영역 (.pmain) */
+#pres .pmain {
+  display: grid !important;
+  grid-template-columns: minmax(0, 1.85fr) minmax(0, 1fr) !important;
+  gap: 14px !important;
+  padding: 14px 18px !important;
+  flex: 1 !important;
+  min-height: 0 !important;
+  background: #141416 !important;
+}
+#pres .pcur,
+#pres .pnx {
+  background: #1b1c20 !important;
+  border: 1px solid #2e3037 !important;
+  border-radius: 12px !important;
+  padding: 12px 14px !important;
+  display: flex !important;
+  flex-direction: column !important;
+  min-height: 0 !important;
+}
+#pres .pcur small,
+#pres .pnx small {
+  display: inline-flex !important;
+  align-items: center !important;
+  width: fit-content !important;
+  font-size: 11px !important;
+  font-weight: 800 !important;
+  letter-spacing: 0.03em !important;
+  padding: 3px 9px !important;
+  border-radius: 999px !important;
+  margin-bottom: 10px !important;
+}
+#pres .pcur small {
+  background: #ef4444 !important;
+  color: #fff !important;
+}
+#pres .pnx small {
+  background: #3b82f6 !important;
+  color: #fff !important;
+}
+#pres #pNow {
+  align-items: center !important;
+  justify-content: center !important;
+}
+#pres .pcur .sl {
+  border: 2px solid #ef4444 !important;
+  border-radius: 8px !important;
+  box-shadow: 0 0 0 1px rgba(239, 68, 68, 0.25), 0 10px 28px rgba(0, 0, 0, 0.45) !important;
+}
+#pres .pnx .sl {
+  border: 2px solid #3b82f6 !important;
+  border-radius: 8px !important;
+  opacity: 0.96 !important;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35) !important;
+}
+#pres .pnx .empty {
+  color: #9a9da8 !important;
+  background: #141416 !important;
+  border: 1px dashed #2e3037 !important;
+  border-radius: 8px !important;
+  padding: 24px 12px !important;
+  text-align: center !important;
+  font-size: 13px !important;
+}
+
+/* 하단 슬라이드 띠 (.pstrip) */
+#pres .pstrip {
+  background: #161618 !important;
+  border-top: 1px solid #2e3037 !important;
+  padding: 10px 18px 14px !important;
+  gap: 14px !important;
+}
+#pres .ps .psh {
+  color: #9a9da8 !important;
+  font-size: 12px !important;
+  font-weight: 600 !important;
+}
+#pres .ps.on .psh {
+  color: #eef0f4 !important;
+  font-weight: 700 !important;
+}
+#pres .psl button {
+  width: 152px !important;
+  border: 2px solid #2e3037 !important;
+  border-radius: 8px !important;
+  overflow: hidden !important;
+  background: #101115 !important;
+  transition: border-color .14s, transform .12s !important;
+}
+#pres .psl button:hover {
+  border-color: #3b82f6 !important;
+}
+#pres .psl button.on {
+  border-color: #ef4444 !important;
+  box-shadow: 0 0 0 2px rgba(239, 68, 68, 0.25) !important;
+}
+
+/* 영상 진행 배지 */
+#pres .pvtime {
+  border-color: #353740 !important;
+  background: linear-gradient(90deg, rgba(239, 68, 68, 0.7) var(--pc, 0%), #24252a var(--pc, 0%)) !important;
+}
+
+/* 발표 중 미니 바 (#pmini) 및 전체 미리보기 상단 라이브 바 (.pvlive) */
+#pmini {
+  background: #161618 !important;
+  border: 1px solid #2e3037 !important;
+  color: #eef0f4 !important;
+  bottom: 36px !important;
+  z-index: 9985 !important;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.6) !important;
+}
+#pmini button {
+  background: #24252a !important;
+  border: 1px solid #353740 !important;
+  color: #eef0f4 !important;
+}
+#pmini button.pri {
+  background: #ef4444 !important;
+  border-color: #ef4444 !important;
+  color: #fff !important;
+}
+.pvlive {
+  background: #161618 !important;
+  border-bottom: 1px solid #2e3037 !important;
+  color: #eef0f4 !important;
+}
+.pvlive b {
+  color: #f87171 !important;
+}
+.pvlive button {
+  background: #24252a !important;
+  border: 1px solid #353740 !important;
+  color: #eef0f4 !important;
+}
+.pvlive button.pri {
+  background: #ef4444 !important;
+  border-color: #ef4444 !important;
+  color: #fff !important;
+}
+.pvlive button.del {
+  color: #f87171 !important;
+}
+@media (max-width: 900px) {
+  #pres .pmain {
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
+}
+
+/* WP_V162_PVWIN_CLEAN — 전체 미리보기 창(#pvWin) 구조·시인성·조작성 전면 정리 */
+
+#pvWin {
+  z-index: 9982 !important;
+  background: #141416 !important;
+  border: 1px solid #2e3037 !important;
+  border-radius: 12px !important;
+  box-shadow: 0 20px 56px rgba(0, 0, 0, 0.72) !important;
+  color: #eef0f4 !important;
+  font-family: "Pretendard", "Noto Sans KR", "Malgun Gothic", system-ui, sans-serif !important;
+}
+#pvWin.dock {
+  border-radius: 0 !important;
+  border-top: none !important;
+  border-right: none !important;
+  border-bottom: none !important;
+  border-left: 1px solid #2e3037 !important;
+  bottom: 28px !important;
+}
+#pvWin .pwl:hover {
+  background: rgba(59, 130, 246, 0.55) !important;
+}
+
+/* 창 상단 제목줄 (.pwh) — 기존 갈색(#2a1d18) 및 크림색 버튼(#fffdf8) 완전 교체 */
+#pvWin .pwh {
+  background: #161618 !important;
+  border-bottom: 1px solid #2e3037 !important;
+  color: #eef0f4 !important;
+  padding: 9px 14px !important;
+  gap: 10px !important;
+  border-radius: 12px 12px 0 0 !important;
+}
+#pvWin.dock .pwh {
+  border-radius: 0 !important;
+}
+#pvWin .pwh b {
+  font-size: 15px !important;
+  font-weight: 700 !important;
+  color: #eef0f4 !important;
+}
+#pvWin .pwt {
+  color: #8e929f !important;
+  font-size: 11px !important;
+}
+#pvWin .pwbt button {
+  background: #24252a !important;
+  color: #eef0f4 !important;
+  border: 1px solid #353740 !important;
+  border-radius: 7px !important;
+  padding: 4px 10px !important;
+  font-size: 12px !important;
+  font-weight: 600 !important;
+  min-height: 28px !important;
+}
+#pvWin .pwbt button:hover {
+  background: #2e3037 !important;
+  border-color: #4b4e5a !important;
+}
+#pvWin .pwbt button[data-w="x"]:hover {
+  background: rgba(239, 68, 68, 0.2) !important;
+  border-color: #ef4444 !important;
+  color: #f87171 !important;
+}
+
+/* 본문 컨테이너 (.pwc) */
+#pvWin .pwc {
+  background: #141416 !important;
+  padding: 0 14px 36px 14px !important;
+}
+
+/* 상단 고정 영역 (.pvtop = .pvlive + .pvbar) */
+#pvWin .pvtop {
+  position: sticky !important;
+  top: 0 !important;
+  z-index: 30 !important;
+  background: rgba(20, 20, 22, 0.96) !important;
+  backdrop-filter: none !important;
+  margin: 0 -14px 12px -14px !important;
+  padding: 10px 14px 8px 14px !important;
+  border-bottom: 1px solid #2e3037 !important;
+}
+
+/* 발표 중 라이브 컨트롤 바 (.pvlive) */
+#pvWin .pvlive {
+  background: #1b1c20 !important;
+  border: 1px solid #2e3037 !important;
+  border-left: 3px solid #ef4444 !important;
+  border-radius: 9px !important;
+  margin: 0 0 8px 0 !important;
+  padding: 8px 10px !important;
+  display: flex !important;
+  flex-wrap: wrap !important;
+  align-items: center !important;
+  gap: 8px !important;
+}
+#pvWin .pvlive #pvLive {
+  background: rgba(239, 68, 68, 0.16) !important;
+  border: 1px solid rgba(239, 68, 68, 0.45) !important;
+  color: #f87171 !important;
+  font-size: 12px !important;
+  font-weight: 800 !important;
+  padding: 3px 9px !important;
+  border-radius: 999px !important;
+  white-space: nowrap !important;
+}
+/* 줄바꿈을 유발하는 긴 안내 문구 숨김 */
+#pvWin .pvlive > .hint {
+  display: none !important;
+}
+#pvWin .pvlive .pauto {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 5px !important;
+  font-size: 12px !important;
+  color: #cbd0da !important;
+  margin: 0 !important;
+  white-space: nowrap !important;
+}
+#pvWin .pvlive .pauto input {
+  width: 15px !important;
+  height: 15px !important;
+  margin: 0 !important;
+}
+#pvWin .pvlive .pb2 {
+  display: flex !important;
+  flex-wrap: wrap !important;
+  gap: 5px !important;
+  margin-left: auto !important;
+}
+#pvWin .pvlive button {
+  background: #24252a !important;
+  border: 1px solid #353740 !important;
+  color: #eef0f4 !important;
+  border-radius: 7px !important;
+  padding: 5px 10px !important;
+  min-height: 30px !important;
+  font-size: 12px !important;
+  font-weight: 600 !important;
+}
+#pvWin .pvlive button:hover {
+  background: #2e3037 !important;
+  border-color: #4b4e5a !important;
+}
+#pvWin .pvlive button.pri {
+  background: #ef4444 !important;
+  border-color: #ef4444 !important;
+  color: #fff !important;
+  font-weight: 700 !important;
+}
+#pvWin .pvlive button.pri:hover {
+  background: #dc2626 !important;
+}
+#pvWin .pvlive button.del {
+  color: #f87171 !important;
+  border-color: rgba(239, 68, 68, 0.45) !important;
+  background: rgba(239, 68, 68, 0.08) !important;
+}
+#pvWin .pvlive button.del:hover {
+  background: rgba(239, 68, 68, 0.2) !important;
+}
+
+/* 미리보기 크기 툴바 (.pvbar) — 깔끔한 한 줄 배치 */
+#pvWin .pvbar {
+  position: static !important;
+  background: transparent !important;
+  border: none !important;
+  padding: 2px 0 0 0 !important;
+  margin: 0 !important;
+  display: flex !important;
+  flex-wrap: wrap !important;
+  align-items: center !important;
+  gap: 6px 10px !important;
+}
+#pvWin .pvbar > label {
+  color: #9a9da8 !important;
+  font-size: 12px !important;
+  font-weight: 600 !important;
+  margin: 0 !important;
+}
+#pvWin .pvbar input[type="range"] {
+  accent-color: #3b82f6 !important;
+  max-width: 180px !important;
+  height: 4px !important;
+  border: none !important;
+  background: transparent !important;
+  padding: 0 !important;
+}
+#pvWin .pvbar button {
+  background: #24252a !important;
+  border: 1px solid #353740 !important;
+  color: #cbd0da !important;
+  border-radius: 6px !important;
+  min-height: 28px !important;
+  padding: 3px 8px !important;
+  font-size: 11px !important;
+  font-weight: 600 !important;
+}
+#pvWin .pvbar button:hover {
+  background: #2e3037 !important;
+  border-color: #3b82f6 !important;
+  color: #eef0f4 !important;
+}
+#pvWin .pvq {
+  display: inline-flex !important;
+  flex-basis: auto !important;
+  gap: 4px !important;
+  padding: 2px !important;
+  background: #101115 !important;
+  border: 1px solid #2e3037 !important;
+  border-radius: 7px !important;
+}
+#pvWin .pvq button {
+  border: none !important;
+  background: transparent !important;
+  min-height: 24px !important;
+  padding: 2px 7px !important;
+}
+#pvWin .pvq button:hover {
+  background: #24252a !important;
+  color: #fff !important;
+}
+#pvWin .pvbar label.chk {
+  margin-left: auto !important;
+  color: #cbd0da !important;
+  font-size: 12px !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 5px !important;
+  white-space: nowrap !important;
+}
+#pvWin .pvbar label.chk input {
+  width: 15px !important;
+  height: 15px !important;
+  margin: 0 !important;
+}
+
+/* 예배 순서별 섹션 카드 (.pvs) & 슬라이드 썸네일 */
+#pvAll {
+  display: grid !important;
+  gap: 12px !important;
+  margin-top: 4px !important;
+}
+#pvAll .pvs {
+  background: #1b1c20 !important;
+  border: 1px solid #2e3037 !important;
+  border-radius: 10px !important;
+  padding: 10px 12px 12px 12px !important;
+}
+#pvAll .pvh {
+  width: 100% !important;
+  background: transparent !important;
+  border: none !important;
+  border-bottom: 1px solid #2a2c33 !important;
+  border-radius: 0 !important;
+  padding: 2px 2px 8px 2px !important;
+  margin-bottom: 10px !important;
+  color: #eef0f4 !important;
+  font-size: 13px !important;
+  font-weight: 700 !important;
+  outline: none !important;
+  display: flex !important;
+  align-items: center !important;
+  gap: 8px !important;
+}
+#pvAll .pvh:hover {
+  color: #60a5fa !important;
+}
+#pvAll .pvh.on {
+  outline: none !important;
+  color: #60a5fa !important;
+  border-bottom-color: #3b82f6 !important;
+}
+#pvAll .pvh small {
+  margin-left: auto !important;
+  color: #8e929f !important;
+  font-size: 11px !important;
+  font-weight: 500 !important;
+}
+#pvAll .grid {
+  gap: 10px !important;
+}
+#pvAll .sl {
+  border-radius: 7px !important;
+  border: 1px solid #2e3037 !important;
+  overflow: hidden !important;
+  transition: border-color .14s ease, box-shadow .14s ease !important;
+}
+#pvAll .sl:hover {
+  border-color: #3b82f6 !important;
+  box-shadow: 0 0 0 1px rgba(59, 130, 246, 0.35) !important;
+}
+#pvAll .sl.live {
+  outline: 3px solid #ef4444 !important;
+  outline-offset: -3px !important;
+  box-shadow: 0 0 0 2px rgba(239, 68, 68, 0.25) !important;
+}
+#pvAll .sl.live::after {
+  content: 'LIVE' !important;
+  background: #ef4444 !important;
+  font-size: 10px !important;
+  font-weight: 800 !important;
+  padding: 2px 7px !important;
+  border-radius: 999px !important;
+}
+
+/* 창 하단 리사이즈 바 (.pwf) */
+#pvWin .pwf {
+  background: #161618 !important;
+  border-top: 1px solid #2e3037 !important;
+  color: #8e929f !important;
+  height: 22px !important;
+}
+#pvWin .pwr {
+  background: linear-gradient(135deg, transparent 45%, #5b5e6b 45%, #5b5e6b 52%, transparent 52%, transparent 64%, #5b5e6b 64%, #5b5e6b 71%, transparent 71%, transparent 83%, #5b5e6b 83%, #5b5e6b 90%, transparent 90%) !important;
+}
+
+/* WP_V163_PVTOP_AND_SCROLLLOCK — 전체 미리보기 상단 미리보기 창 & 팝업 시 배경 스크롤 잠금 */
+
+/* 1. 팝업/모달 열림 시 배경 스크롤 잠금 (도킹된 #pvWin.dock 제외) */
+html.wp-modal-lock,
+body.wp-modal-lock {
+  overflow: hidden !important;
+  overscroll-behavior: none !important;
+}
+#wpUpOverlay,
+#pvWin:not(.dock),
+dialog[open],
+#pres {
+  overscroll-behavior: contain !important;
+}
+#wpUpOverlay .wp-body,
+#pvWin .pwc,
+dialog[open] .db {
+  overscroll-behavior: contain !important;
+}
+
+/* 2. 전체 미리보기 창(#pvWin) 상단 LIVE / NEXT 미리보기 스트립 */
+#wpPvMiniMon {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin: 0 0 8px 0;
+  padding: 6px;
+  background: #101115;
+  border: 1px solid #2e3037;
+  border-radius: 9px;
+}
+#wpPvMiniMon.collapsed {
+  display: none !important;
+}
+.wp-pmon {
+  position: relative;
+  background: #1b1c20;
+  border: 2px solid #2e3037;
+  border-radius: 8px;
+  height: 112px;
+  padding: 24px 12px 10px 12px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  overflow: hidden;
+  box-sizing: border-box;
+}
+.wp-pmon.lv {
+  border-color: #ef4444;
+  box-shadow: 0 0 0 1px rgba(239, 68, 68, 0.2);
+}
+.wp-pmon.pv {
+  border-color: #3b82f6;
+}
+.wp-pmon-lbl {
+  position: absolute;
+  top: 6px;
+  left: 8px;
+  font-size: 10px;
+  font-weight: 800;
+  padding: 1px 7px;
+  border-radius: 999px;
+  color: #fff;
+  letter-spacing: 0.02em;
+}
+.wp-pmon.lv .wp-pmon-lbl {
+  background: #ef4444;
+}
+.wp-pmon.pv .wp-pmon-lbl {
+  background: #3b82f6;
+}
+.wp-pmon-meta {
+  position: absolute;
+  top: 7px;
+  right: 9px;
+  font-size: 10px;
+  color: #8e929f;
+  max-width: 55%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.wp-pmon-txt {
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.4;
+  color: #eef0f4;
+  white-space: pre-wrap;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  max-width: 100%;
+}
+.wp-pmon-txt.dim {
+  color: #8e929f;
+  font-weight: 500;
+  font-size: 12px;
+}
+#wpPvMonToggle {
+  background: #24252a !important;
+  border: 1px solid #353740 !important;
+  color: #cbd0da !important;
+  border-radius: 6px !important;
+  min-height: 26px !important;
+  padding: 2px 8px !important;
+  font-size: 11px !important;
+  font-weight: 600 !important;
+  cursor: pointer;
+}
+#wpPvMonToggle:hover {
+  border-color: #3b82f6 !important;
+  color: #eef0f4 !important;
+}
+@media (max-width: 640px) {
+  #wpPvMiniMon {
+    grid-template-columns: 1fr;
+  }
+  .wp-pmon {
+    height: 88px;
+  }
+}
+
+/* WP_V164_REAL_SLIDE_PREVIEW — 전체 미리보기 상단에 실제 슬라이드 미리보기 화면 렌더링 */
+#wpPvMiniMon {
+  gap: 10px !important;
+  padding: 8px !important;
+}
+.wp-pmon {
+  height: auto !important;
+  min-height: 120px !important;
+  padding: 26px 8px 8px 8px !important;
+  background: #161618 !important;
+  align-items: stretch !important;
+  justify-content: center !important;
+}
+.wp-pmon-lbl {
+  z-index: 5 !important;
+}
+.wp-pmon-meta {
+  z-index: 5 !important;
+}
+.wp-pmon-stage {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  max-height: 170px;
+  background: #0d0d0f;
+  border-radius: 6px;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  container-type: size;
+  position: relative;
+}
+.wp-pmon-stage > .sl {
+  width: min(100cqw, 160cqh) !important;
+  flex: none !important;
+  border: none !important;
+  box-shadow: none !important;
+  border-radius: 0 !important;
+  margin: 0 !important;
+  outline: none !important;
+  pointer-events: none !important;
+}
+.wp-pmon-stage > .sl::after,
+.wp-pmon-stage > .sl .slt {
+  display: none !important;
+}
+.wp-pmon-stage .wp-pmon-empty {
+  color: #8e929f;
+  font-size: 12px;
+  font-weight: 500;
+  text-align: center;
+  padding: 8px;
+}
+
+/* WP_V166_OUTPUT_CHIPS — 전체 미리보기 상단 활성 출력(현장/OBS/모니터/방송/리모컨) 상태 바 */
+#wpPvOutputs {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin: 0 0 8px 0;
+  padding: 5px 8px;
+  background: #101115;
+  border: 1px solid #2e3037;
+  border-radius: 8px;
+  font-size: 11px;
+}
+#wpPvOutputs .wp-out-lbl {
+  color: #8e929f;
+  font-weight: 700;
+  margin-right: 2px;
+  white-space: nowrap;
+}
+.wp-out-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: #1b1c20;
+  border: 1px solid #2e3037;
+  color: #8e929f;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: default;
+}
+.wp-out-chip i {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #525560;
+  display: inline-block;
+  flex: none;
+}
+.wp-out-chip.on {
+  color: #eef0f4;
+  border-color: #22c55e66;
+  background: rgba(34, 197, 94, 0.12);
+}
+.wp-out-chip.on i {
+  background: #22c55e;
+  box-shadow: 0 0 6px rgba(34, 197, 94, 0.8);
+}
+.wp-out-chip.live {
+  color: #fecaca;
+  border-color: rgba(239, 68, 68, 0.55);
+  background: rgba(239, 68, 68, 0.16);
+}
+.wp-out-chip.live i {
+  background: #ef4444;
+  box-shadow: 0 0 6px rgba(239, 68, 68, 0.9);
+}
+.wp-out-chip.warn {
+  color: #fde68a;
+  border-color: rgba(245, 158, 11, 0.5);
+  background: rgba(245, 158, 11, 0.14);
+}
+.wp-out-chip.warn i {
+  background: #f59e0b;
+}
+.wp-out-chip.click {
+  cursor: pointer;
+}
+.wp-out-chip.click:hover {
+  border-color: #3b82f6;
+}
+
+/* WP_V167_OUT_PREVIEW_SWITCH — 활성 화면 칩 클릭 시 상단 LIVE/NEXT를 해당 출력 화면으로 전환 */
+.wp-out-chip.sel {
+  box-shadow: 0 0 0 2px #3b82f6 !important;
+  border-color: #3b82f6 !important;
+  color: #fff !important;
+}
+.wp-pmon-stage.obs-bg {
+  background:
+    linear-gradient(45deg, #1b1c20 25%, transparent 25%),
+    linear-gradient(-45deg, #1b1c20 25%, transparent 25%),
+    linear-gradient(45deg, transparent 75%, #1b1c20 75%),
+    linear-gradient(-45deg, transparent 75%, #1b1c20 75%),
+    #111214 !important;
+  background-size: 16px 16px !important;
+  background-position: 0 0, 0 8px, 8px -8px, -8px 0 !important;
+}
+.wp-pmon-stage > .mon {
+  width: 100% !important;
+  height: 100% !important;
+  position: relative !important;
+  pointer-events: none !important;
+  font-size: 12px !important;
+}
+.wp-pmon-stage > .lwl,
+.wp-pmon-stage > .obs-wrap {
+  position: absolute !important;
+  inset: 0 !important;
+  container-type: size !important;
+  pointer-events: none !important;
+}
+
+/* WP_V170_MULTI_ACTIVE_MONITORS — 활성화된 출력 화면 수만큼 나란히 표시 (1개/2개/3개/...) */
+#wpPvMiniMon {
+  display: grid !important;
+  grid-template-columns: repeat(var(--wp-mon-cols, 1), minmax(0, 1fr)) !important;
+  gap: 8px !important;
+  padding: 8px !important;
+}
+#wpPvMiniMon.collapsed {
+  display: none !important;
+}
+#wpPvMiniMon .wp-pmon {
+  min-height: 112px !important;
+  padding: 25px 7px 7px 7px !important;
+  border-width: 2px !important;
+}
+#wpPvMiniMon .wp-pmon.stage { border-color: #ef4444 !important; }
+#wpPvMiniMon .wp-pmon.stage .wp-pmon-lbl { background: #ef4444 !important; }
+#wpPvMiniMon .wp-pmon.stage.idle { border-color: #353740 !important; }
+#wpPvMiniMon .wp-pmon.stage.idle .wp-pmon-lbl { background: #353740 !important; }
+#wpPvMiniMon .wp-pmon.obs { border-color: #22c55e !important; }
+#wpPvMiniMon .wp-pmon.obs .wp-pmon-lbl { background: #16a34a !important; }
+#wpPvMiniMon .wp-pmon.obs.live { border-color: #ef4444 !important; }
+#wpPvMiniMon .wp-pmon.obs.live .wp-pmon-lbl { background: #ef4444 !important; }
+#wpPvMiniMon .wp-pmon.cast { border-color: #3b82f6 !important; }
+#wpPvMiniMon .wp-pmon.cast .wp-pmon-lbl { background: #2563eb !important; }
+#wpPvMiniMon .wp-pmon.mon { border-color: #a855f7 !important; }
+#wpPvMiniMon .wp-pmon.mon .wp-pmon-lbl { background: #7e22ce !important; }
+#wpPvMiniMon .wp-pmon-stage {
+  max-height: 165px !important;
+}
+@media (max-width: 720px) {
+  #wpPvMiniMon {
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)) !important;
+  }
+}
+
+/* WP_V171_PVMON_RESIZE — 상단 활성 화면 미리보기 크기 조절(슬라이더 + 하단 드래그 바) */
+#wpPvMiniMon .wp-pmon-stage {
+  height: var(--wp-mon-h, 165px) !important;
+  max-height: none !important;
+  aspect-ratio: auto !important;
+}
+#wpPvMonResizer {
+  height: 8px;
+  margin: -4px 0 6px 0;
+  cursor: ns-resize;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  user-select: none;
+  touch-action: none;
+}
+#wpPvMonResizer::before {
+  content: '';
+  width: 56px;
+  height: 3px;
+  border-radius: 999px;
+  background: #353740;
+  transition: background .14s, width .14s;
+}
+#wpPvMonResizer:hover::before,
+#wpPvMonResizer.on::before {
+  background: #3b82f6;
+  width: 88px;
+}
+#wpPvMonResizer.collapsed {
+  display: none !important;
+}
+.wp-pmon-sz {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 11px;
+  color: #9a9da8;
+  white-space: nowrap;
+}
+.wp-pmon-sz input[type="range"] {
+  width: 78px !important;
+  max-width: 78px !important;
+  height: 4px !important;
+  accent-color: #3b82f6 !important;
+  padding: 0 !important;
+  border: none !important;
+  background: transparent !important;
+}
+
+/* WP_V172_STAGE_CAM_DSK — 현장 미리보기에서 카메라 + DSK 자막 합성 표시 */
+.wp-pmon-stage .wp-pmon-cam {
+  position: absolute !important;
+  inset: 0 !important;
+  width: 100% !important;
+  height: 100% !important;
+  object-fit: cover !important;
+  z-index: 1 !important;
+  background: #0d0d0f !important;
+}
+.wp-pmon-stage .wp-pmon-cam-ph {
+  position: absolute !important;
+  inset: 0 !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  color: #6b7280 !important;
+  font-size: 12px !important;
+  font-weight: 600 !important;
+  background: #0d0d0f !important;
+  z-index: 0 !important;
+}
+.wp-pmon-stage > .obs-wrap.dsk {
+  z-index: 2 !important;
+}
+
+/* WP_V180_CONSOLIDATION — 중복 송출 콘솔/하단 도크 제거 및 전체 미리보기 로고/멈춤 활성 표시 */
+#wpModeSwitch,
+#wpLiveConsole,
+#wpPrepQuickDock {
+  display: none !important;
+}
+body:not(.wp-live-mode) {
+  padding-bottom: 32px !important;
+}
+#pvWin .pvlive button.on {
+  background: #f59e0b !important;
+  border-color: #f59e0b !important;
+  color: #141416 !important;
+  font-weight: 700 !important;
+}
+#pvWin .pvlive button[data-p="black"].on {
+  background: #ef4444 !important;
+  border-color: #ef4444 !important;
+  color: #fff !important;
+}
+
+/* WP_V190_CONVENIENCE — 즉석 송출(Ctrl+J), 절 점프 바, Esc 보호, 주일 예배 시작 프리셋 */
+
+/* 1. 헤더 주일 예배 시작 원클릭 프리셋 버튼 묶음 */
+.wp-sun-wrap {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+}
+#wpSunGo {
+  background: #16a34a !important;
+  border: 1px solid #16a34a !important;
+  color: #fff !important;
+  font-weight: 700 !important;
+  padding: 6px 11px !important;
+  border-radius: 7px 0 0 7px !important;
+  font-size: 13px !important;
+  cursor: pointer;
+}
+#wpSunGo:hover {
+  background: #15803d !important;
+  border-color: #15803d !important;
+}
+#wpSunCfg {
+  background: #24252a !important;
+  border: 1px solid #353740 !important;
+  border-left: none !important;
+  color: #cbd0da !important;
+  padding: 6px 8px !important;
+  border-radius: 0 7px 7px 0 !important;
+  font-size: 13px !important;
+  cursor: pointer;
+}
+#wpSunCfg:hover {
+  background: #2e3037 !important;
+  color: #fff !important;
+}
+
+/* 2. 전체 미리보기 안 즉석 송출 배너 & 절 점프 바 */
+#wpOvBanner {
+  display: none;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin: 0 0 8px 0;
+  padding: 7px 10px;
+  background: rgba(239, 68, 68, 0.16);
+  border: 1px solid #ef4444;
+  border-radius: 8px;
+  color: #fecaca;
+  font-size: 12px;
+  font-weight: 700;
+}
+#wpOvBanner.on { display: flex; }
+#wpOvBanner button {
+  background: #ef4444 !important;
+  border-color: #ef4444 !important;
+  color: #fff !important;
+  padding: 4px 10px !important;
+  min-height: 26px !important;
+  font-size: 11px !important;
+  font-weight: 700 !important;
+  border-radius: 6px !important;
+}
+
+#wpVerseJump {
+  display: none;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 5px;
+  margin: 0 0 8px 0;
+  padding: 5px 8px;
+  background: #101115;
+  border: 1px solid #2e3037;
+  border-radius: 8px;
+}
+#wpVerseJump.on { display: flex; }
+#wpVerseJump .wp-vj-lbl {
+  font-size: 11px;
+  font-weight: 700;
+  color: #8e929f;
+  margin-right: 3px;
+  white-space: nowrap;
+}
+#wpVerseJump button {
+  background: #1b1c20 !important;
+  border: 1px solid #353740 !important;
+  color: #cbd0da !important;
+  border-radius: 6px !important;
+  padding: 3px 9px !important;
+  min-height: 26px !important;
+  font-size: 11px !important;
+  font-weight: 600 !important;
+  cursor: pointer;
+}
+#wpVerseJump button:hover {
+  border-color: #3b82f6 !important;
+  color: #fff !important;
+}
+#wpVerseJump button.on {
+  background: #ef4444 !important;
+  border-color: #ef4444 !important;
+  color: #fff !important;
+  font-weight: 700 !important;
+}
+
+/* 3. 즉석 성경·찬양 빠른 송출 모달 (#wpQuickCall) & 주일 프리셋 모달 (#wpSunModal) */
+#wpQuickOverlay,
+#wpSunOverlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.72);
+  z-index: 9996;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+}
+#wpQuickOverlay.on,
+#wpSunOverlay.on { display: flex; }
+.wp-qbox {
+  width: min(760px, 95vw);
+  max-height: 86vh;
+  background: #141416;
+  color: #eef0f4;
+  border: 1px solid #2e3037;
+  border-radius: 12px;
+  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.7);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+.wp-qbox-h {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 16px;
+  background: #161618;
+  border-bottom: 1px solid #2e3037;
+}
+.wp-qbox-h h3 {
+  margin: 0;
+  font-size: 15px;
+  color: #eef0f4;
+}
+.wp-qbox-b {
+  padding: 14px 16px;
+  overflow: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.wp-qsearch {
+  display: flex;
+  gap: 8px;
+}
+.wp-qsearch input {
+  flex: 1;
+  font-size: 14px !important;
+  padding: 9px 12px !important;
+  background: #1b1c20 !important;
+  border: 1px solid #353740 !important;
+  color: #eef0f4 !important;
+  border-radius: 8px !important;
+}
+.wp-qres {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  max-height: 52vh;
+  overflow: auto;
+}
+.wp-qitem {
+  background: #1b1c20;
+  border: 1px solid #2e3037;
+  border-radius: 8px;
+  padding: 9px 12px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  text-align: left;
+}
+.wp-qitem:hover {
+  border-color: #3b82f6;
+  background: #24252a;
+}
+.wp-qitem.live {
+  border-color: #ef4444;
+  background: rgba(239, 68, 68, 0.14);
+}
+.wp-qitem small {
+  color: #8e929f;
+  font-size: 11px;
+  flex: none;
+}
+.wp-qslides {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+  gap: 8px;
+}
+.wp-qslide {
+  background: #1b1c20;
+  border: 2px solid #2e3037;
+  border-radius: 8px;
+  padding: 10px;
+  cursor: pointer;
+  font-size: 12px;
+  line-height: 1.45;
+  white-space: pre-wrap;
+  text-align: left;
+  color: #eef0f4;
+}
+.wp-qslide:hover {
+  border-color: #3b82f6;
+}
+.wp-qslide.live {
+  border-color: #ef4444;
+  background: rgba(239, 68, 68, 0.16);
+}
+
+/* 4. 하단 바 Esc 보호 토글 칩 */
+#wpEscGuardBtn {
+  background: #24252a !important;
+  border: 1px solid #353740 !important;
+  color: #9a9da8 !important;
+  border-radius: 999px !important;
+  padding: 1px 8px !important;
+  min-height: 20px !important;
+  font-size: 10px !important;
+  font-weight: 700 !important;
+  margin-right: 8px;
+  cursor: pointer;
+}
+#wpEscGuardBtn.on {
+  background: rgba(34, 197, 94, 0.16) !important;
+  border-color: rgba(34, 197, 94, 0.5) !important;
+  color: #4ade80 !important;
+}
+
+/* WP_V191_ERGONOMIC_LAYOUT — 사용 빈도와 안전 동선 기준 버튼 재배치 및 그룹화 */
+
+/* 1. 상단 헤더 버튼 그룹 정렬: [↶↷] [메뉴▾] [방송실도구] [PPT만들기] | [▶발표] [▶주일시작 ⚙] */
+header .acts {
+  display: flex !important;
+  flex-wrap: wrap !important;
+  align-items: center !important;
+  gap: 6px !important;
+}
+header .acts .undo { order: 1; margin-right: 2px; }
+header .acts #wpHeaderMenuWrap { order: 2; }
+header .acts #wpUpBtn { order: 3; }
+header .acts #bExport {
+  order: 4;
+  background: #24252a !important;
+  border: 1px solid #3b82f6 !important;
+  color: #93c5fd !important;
+  font-weight: 700 !important;
+  margin-right: 6px !important;
+}
+header .acts #bExport:hover {
+  background: #3b82f6 !important;
+  color: #fff !important;
+}
+header .acts #bPres {
+  order: 5;
+  background: #ef4444 !important;
+  border-color: #ef4444 !important;
+  color: #fff !important;
+  font-weight: 700 !important;
+  padding: 6px 14px !important;
+}
+header .acts #bPres:hover {
+  background: #dc2626 !important;
+}
+header .acts #wpSunWrap {
+  order: 6;
+}
+
+/* 2. 편집 화면 상단 (.ehead .tools): [저장됨] [숨김구분] | [복제] [삭제] | [✓ 적용(맨 우측)] */
+#edit .ehead .tools {
+  display: flex !important;
+  flex-wrap: wrap !important;
+  align-items: center !important;
+  gap: 6px !important;
+}
+#edit .ehead .tools .svst { order: 1; }
+#edit .ehead .tools label.chk { order: 2; margin: 0 6px 0 0 !important; }
+#edit .ehead .tools [data-a="dup"] { order: 3; }
+#edit .ehead .tools [data-a="del"] {
+  order: 4;
+  color: #f87171 !important;
+  border-color: rgba(239, 68, 68, 0.35) !important;
+  margin-right: 6px !important;
+}
+#edit .ehead .tools [data-a="del"]:hover {
+  background: rgba(239, 68, 68, 0.16) !important;
+}
+#edit .ehead .tools [data-a="apply"] {
+  order: 5;
+  background: #3b82f6 !important;
+  border-color: #3b82f6 !important;
+  color: #fff !important;
+  padding: 6px 14px !important;
+  font-weight: 700 !important;
+}
+#edit .ehead .tools [data-a="apply"]:hover {
+  background: #2563eb !important;
+}
+
+/* 3. 전체 미리보기 창(.pvlive) 버튼 3그룹 재배치: [이전/다음] | [블랙/로고/멈춤/⚡즉석송출] | [설정/발표자화면] [발표 끝내기] */
+#pvWin .pvlive {
+  gap: 8px 10px !important;
+}
+#pvWin .pvlive .pb2 {
+  display: flex !important;
+  flex-wrap: wrap !important;
+  align-items: center !important;
+  gap: 5px !important;
+  flex: 1 1 auto !important;
+  margin-left: 0 !important;
+}
+#pvWin .pvlive .pb2 .pvidb { order: 1; }
+#pvWin .pvlive .pb2 .pvtime { order: 2; }
+#pvWin .pvlive .pb2 [data-p="prev"] {
+  order: 3;
+  padding: 5px 12px !important;
+}
+#pvWin .pvlive .pb2 [data-p="next"] {
+  order: 4;
+  padding: 5px 16px !important;
+  margin-right: 8px !important;
+}
+#pvWin .pvlive .pb2 [data-p="black"] { order: 5; }
+#pvWin .pvlive .pb2 #wpPvLogoBtn { order: 6; }
+#pvWin .pvlive .pb2 #wpPvFrzBtn { order: 7; }
+#pvWin .pvlive .pb2 #wpPvQuickBtn {
+  order: 8;
+  background: rgba(59, 130, 246, 0.16) !important;
+  border-color: rgba(59, 130, 246, 0.55) !important;
+  color: #93c5fd !important;
+  font-weight: 700 !important;
+  margin-left: 4px !important;
+}
+#pvWin .pvlive .pb2 #wpPvQuickBtn:hover {
+  background: #3b82f6 !important;
+  color: #fff !important;
+}
+#pvWin .pvlive .pb2 [data-p="mons"] {
+  order: 9;
+  margin-left: auto !important;
+}
+#pvWin .pvlive .pb2 [data-p="show"] { order: 10; }
+#pvWin .pvlive .pb2 [data-p="end"] {
+  order: 11;
+  margin-left: 6px !important;
+}
+
+/* 4. 전체 미리보기 크기 줄(.pvbar) 깔끔한 좌-중-우 정렬 */
+#pvWin .pvbar {
+  display: flex !important;
+  flex-wrap: wrap !important;
+  align-items: center !important;
+  gap: 6px 8px !important;
+}
+#pvWin .pvbar .wp-pmon-sz { order: 1; }
+#pvWin .pvbar #wpPvMonToggle { order: 2; margin-right: 8px !important; }
+#pvWin .pvbar > label[for="pvW"] { order: 3; }
+#pvWin .pvbar [data-z="-1"] { order: 4; }
+#pvWin .pvbar #pvW { order: 5; }
+#pvWin .pvbar [data-z="1"] { order: 6; }
+#pvWin .pvbar .pvq { order: 7; }
+#pvWin .pvbar label.chk { order: 8; margin-left: auto !important; }
+
+
+/* ==========================================================================
+   WP_V196_ALIGNMENT_AND_PVWIN — 전체 미리보기 1:1 정렬 + 앱 전역 정렬 + 하단 활성 배지
+   ========================================================================== */
+
+/* 1. 전역 버튼·입력·라벨·체크박스 글자/세로 정렬 통일 */
+button,
+input,
+select {
+  box-sizing: border-box;
+  vertical-align: middle;
+}
+header {
+  display: flex !important;
+  align-items: center !important;
+  gap: 10px !important;
+  padding: 8px 14px !important;
+  min-height: 52px !important;
+}
+header h1 {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 8px !important;
+  margin: 0 !important;
+  line-height: 1.1 !important;
+  white-space: nowrap !important;
+}
+header #planName {
+  height: 34px !important;
+  line-height: 34px !important;
+  padding: 0 10px !important;
+  margin: 0 !important;
+}
+header .acts {
+  display: flex !important;
+  align-items: center !important;
+  flex-wrap: nowrap !important;
+  gap: 6px !important;
+  margin-left: auto !important;
+}
+header .acts button,
+header .acts .undo button,
+header .acts #wpHeaderMenuBtn,
+header .acts #wpUpBtn,
+header .acts #bExport,
+header .acts #bPres,
+header .acts #wpSunGo,
+header .acts #wpSunCfg {
+  height: 34px !important;
+  min-height: 34px !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 5px !important;
+  line-height: 1 !important;
+  white-space: nowrap !important;
+  text-align: center !important;
+  padding: 0 11px !important;
+}
+header .acts .undo {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 4px !important;
+}
+header .acts .undo button {
+  width: 34px !important;
+  padding: 0 !important;
+}
+header .acts #wpSunWrap {
+  display: inline-flex !important;
+  align-items: center !important;
+  vertical-align: middle !important;
+}
+header .acts #wpSunCfg {
+  width: 32px !important;
+  padding: 0 !important;
+}
+
+/* 2. 좌측 예배 순서 목록(#list) 글자·배지·화살표 정렬 */
+#list li {
+  display: flex !important;
+  align-items: center !important;
+  gap: 8px !important;
+  min-height: 40px !important;
+  padding: 7px 10px 7px 12px !important;
+}
+#list li .nm {
+  flex: 1 1 auto !important;
+  min-width: 0 !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+  white-space: nowrap !important;
+  text-align: left !important;
+  line-height: 1.3 !important;
+}
+#list li .wp-ord-badge {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  height: 18px !important;
+  line-height: 1 !important;
+  padding: 0 6px !important;
+  flex: none !important;
+}
+#list li .mv {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 3px !important;
+  flex: none !important;
+}
+#list li .mv button {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  width: 24px !important;
+  height: 24px !important;
+  min-height: 24px !important;
+  padding: 0 !important;
+  line-height: 1 !important;
+}
+
+/* 3. 편집 화면(.ehead, .eform, 탭) 글자·컨트롤 정렬 */
+#edit .ehead {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 10px !important;
+  flex-wrap: wrap !important;
+}
+#edit .ehead h2 {
+  margin: 0 !important;
+  line-height: 1.25 !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 8px !important;
+}
+#edit .ehead .tools {
+  display: flex !important;
+  align-items: center !important;
+  gap: 6px !important;
+  margin-left: auto !important;
+}
+#edit .ehead .tools button {
+  height: 32px !important;
+  min-height: 32px !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 4px !important;
+  padding: 0 11px !important;
+  line-height: 1 !important;
+  white-space: nowrap !important;
+}
+#edit .ehead .tools .svst,
+#edit .ehead .tools label.chk {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 5px !important;
+  height: 32px !important;
+  line-height: 1 !important;
+  white-space: nowrap !important;
+}
+.wp-edit-tabs {
+  display: flex !important;
+  align-items: center !important;
+  gap: 4px !important;
+}
+.wp-edit-tabs button {
+  height: 32px !important;
+  min-height: 32px !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  line-height: 1 !important;
+  text-align: center !important;
+}
+.eform label.chk,
+dialog label.chk {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 6px !important;
+  line-height: 1.3 !important;
+}
+.eform input[type="text"],
+.eform input[type="number"],
+.eform select {
+  height: 34px !important;
+  line-height: 1.2 !important;
+  padding: 0 10px !important;
+}
+dialog .dh {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 10px !important;
+}
+dialog .dh h2 {
+  margin: 0 !important;
+  line-height: 1.2 !important;
+}
+dialog .dh button,
+dialog .tools button {
+  height: 34px !important;
+  min-height: 34px !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 5px !important;
+  padding: 0 13px !important;
+  line-height: 1 !important;
+  white-space: nowrap !important;
+}
+
+/* 4. 하단 바(#wpShortcutBar) + 발표 미니바(#pmini) 활성 기능·카메라 한눈에 배지 */
+#wpShortcutBar {
+  display: flex !important;
+  align-items: center !important;
+  gap: 10px !important;
+  padding: 5px 14px !important;
+  min-height: 32px !important;
+  line-height: 1 !important;
+}
+#wpShortcutBar .wp-sb-keys {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 6px !important;
+  white-space: nowrap !important;
+  flex: none !important;
+}
+#wpShortcutBar > span,
+#wpShortcutBar button {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 4px !important;
+  line-height: 1 !important;
+  white-space: nowrap !important;
+}
+.wp-sb-active {
+  display: inline-flex !important;
+  align-items: center !important;
+  flex-wrap: wrap !important;
+  gap: 5px !important;
+  margin-left: 6px !important;
+  min-width: 0 !important;
+}
+#wpShortcutBar .wp-sb-active {
+  flex: 1 1 auto !important;
+  overflow: hidden !important;
+}
+.wp-sb-pill {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 5px !important;
+  height: 21px !important;
+  padding: 0 8px !important;
+  border-radius: 999px !important;
+  font-size: 11.5px !important;
+  font-weight: 700 !important;
+  line-height: 1 !important;
+  white-space: nowrap !important;
+  background: #24252a !important;
+  border: 1px solid #353740 !important;
+  color: #d4d7e1 !important;
+}
+.wp-sb-pill i {
+  width: 6px !important;
+  height: 6px !important;
+  border-radius: 50% !important;
+  background: currentColor !important;
+  display: inline-block !important;
+}
+.wp-sb-pill.live {
+  background: rgba(239, 68, 68, 0.2) !important;
+  border-color: rgba(239, 68, 68, 0.55) !important;
+  color: #fca5a5 !important;
+}
+.wp-sb-pill.cam {
+  background: rgba(16, 185, 129, 0.18) !important;
+  border-color: rgba(16, 185, 129, 0.55) !important;
+  color: #6ee7b7 !important;
+}
+.wp-sb-pill.on {
+  background: rgba(34, 197, 94, 0.16) !important;
+  border-color: rgba(34, 197, 94, 0.48) !important;
+  color: #86efac !important;
+}
+.wp-sb-pill.blue {
+  background: rgba(59, 130, 246, 0.2) !important;
+  border-color: rgba(59, 130, 246, 0.55) !important;
+  color: #93c5fd !important;
+}
+.wp-sb-pill.warn {
+  background: rgba(245, 158, 11, 0.2) !important;
+  border-color: rgba(245, 158, 11, 0.55) !important;
+  color: #fcd34d !important;
+}
+#wpShortcutBar #wpEscGuardBtn {
+  margin-left: auto !important;
+  height: 22px !important;
+  min-height: 22px !important;
+  padding: 0 8px !important;
+  font-size: 11px !important;
+}
+#pmini {
+  align-items: center !important;
+  gap: 6px !important;
+}
+#pmini button {
+  height: 32px !important;
+  min-height: 32px !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  padding: 0 10px !important;
+  line-height: 1 !important;
+  white-space: nowrap !important;
+}
+
+/* 5. 전체 미리보기 창(#pvWin) — image_93c827 1:1 레이아웃·정렬 */
+#pvWin .pwh {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 10px !important;
+  padding: 8px 14px !important;
+  min-height: 44px !important;
+}
+#pvWin .pwh b {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 8px !important;
+  font-size: 15px !important;
+  font-weight: 700 !important;
+  color: #eef0f4 !important;
+  line-height: 1 !important;
+}
+#pvWin .pwh .pwt {
+  display: none !important;
+}
+#pvWin .pwbt {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 6px !important;
+}
+#pvWin .pwbt button {
+  height: 30px !important;
+  min-height: 30px !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  padding: 0 11px !important;
+  line-height: 1 !important;
+  font-size: 12.5px !important;
+  border-radius: 6px !important;
+}
+#pvWin .pvtop {
+  padding: 10px 14px 8px !important;
+  margin: 0 !important;
+  background: #141416 !important;
+  border-bottom: 1px solid #2e3037 !important;
+}
+
+/* 5a. Row 1: 활성 화면 상태 바 (#wpPvOutputs) */
+#wpPvOutputs {
+  display: flex !important;
+  align-items: center !important;
+  flex-wrap: wrap !important;
+  gap: 8px !important;
+  padding: 7px 12px !important;
+  margin: 0 0 8px 0 !important;
+  background: #1b1c20 !important;
+  border: 1px solid #2e3037 !important;
+  border-radius: 8px !important;
+}
+#wpPvOutputs .wp-out-lbl {
+  font-size: 12.5px !important;
+  font-weight: 600 !important;
+  color: #9a9da8 !important;
+  white-space: nowrap !important;
+}
+#wpPvOutputs .wp-out-chips {
+  display: inline-flex !important;
+  align-items: center !important;
+  flex-wrap: wrap !important;
+  gap: 6px !important;
+}
+#wpPvOutputs .wp-out-chip {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 6px !important;
+  height: 24px !important;
+  padding: 0 10px !important;
+  border-radius: 999px !important;
+  font-size: 12px !important;
+  font-weight: 600 !important;
+  line-height: 1 !important;
+  background: #24252a !important;
+  border: 1px solid #353740 !important;
+  color: #d4d7e1 !important;
+}
+#wpPvOutputs .wp-out-chip.live {
+  background: rgba(239, 68, 68, 0.16) !important;
+  border-color: rgba(239, 68, 68, 0.45) !important;
+  color: #fca5a5 !important;
+}
+#wpPvOutputs .wp-out-chip.on {
+  background: rgba(34, 197, 94, 0.14) !important;
+  border-color: rgba(34, 197, 94, 0.45) !important;
+  color: #86efac !important;
+}
+#wpPvOutputs .wp-out-chip i {
+  width: 6px !important;
+  height: 6px !important;
+  border-radius: 50% !important;
+  background: currentColor !important;
+  display: inline-block !important;
+}
+#wpPvOutputs .wp-out-right {
+  margin-left: auto !important;
+  font-size: 12px !important;
+  color: #9a9da8 !important;
+  white-space: nowrap !important;
+}
+
+/* 5b. Row 2: 라이브 컨트롤 바 (.pvlive) — 3그룹 좌/중/우 정확 배치 */
+#pvWin .pvlive {
+  display: flex !important;
+  align-items: center !important;
+  flex-wrap: wrap !important;
+  gap: 8px !important;
+  margin: 0 0 8px 0 !important;
+  padding: 8px 12px !important;
+  background: #1b1c20 !important;
+  border: 1px solid #2e3037 !important;
+  border-radius: 8px !important;
+}
+#pvWin .pvlive > #pvLive,
+#pvWin .pvlive > .hint {
+  display: none !important;
+}
+#pvWin .pvlive .pb2 {
+  display: flex !important;
+  align-items: center !important;
+  flex-wrap: wrap !important;
+  gap: 6px !important;
+  width: 100% !important;
+  margin: 0 !important;
+}
+#pvWin .pvlive .pb2 button {
+  height: 34px !important;
+  min-height: 34px !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 5px !important;
+  padding: 0 13px !important;
+  border-radius: 7px !important;
+  font-size: 13px !important;
+  font-weight: 600 !important;
+  line-height: 1 !important;
+  white-space: nowrap !important;
+  background: #24252a !important;
+  border: 1px solid #353740 !important;
+  color: #eef0f4 !important;
+}
+#pvWin .pvlive .pb2 button:hover {
+  background: #2d2f36 !important;
+  border-color: #4a4d59 !important;
+}
+#pvWin .pvlive .pb2 [data-p="next"] {
+  background: #ef4444 !important;
+  border-color: #ef4444 !important;
+  color: #fff !important;
+  padding: 0 18px !important;
+  font-weight: 700 !important;
+}
+#pvWin .pvlive .pb2 [data-p="next"]:hover {
+  background: #dc2626 !important;
+}
+#pvWin .pvlive .pb2 [data-p="black"] {
+  margin-left: auto !important;
+}
+#pvWin .pvlive .pb2 #wpPvQuickBtn {
+  background: #2563eb !important;
+  border-color: #3b82f6 !important;
+  color: #fff !important;
+  font-weight: 700 !important;
+  margin-left: 4px !important;
+  margin-right: auto !important;
+}
+#pvWin .pvlive .pb2 #wpPvQuickBtn:hover {
+  background: #1d4ed8 !important;
+}
+#pvWin .pvlive .pb2 [data-p="mons"] {
+  margin-left: 0 !important;
+}
+#pvWin .pvlive .pb2 [data-p="end"] {
+  background: rgba(239, 68, 68, 0.14) !important;
+  border-color: rgba(239, 68, 68, 0.55) !important;
+  color: #fca5a5 !important;
+  margin-left: 4px !important;
+}
+#pvWin .pvlive .pb2 [data-p="end"]:hover {
+  background: #ef4444 !important;
+  color: #fff !important;
+}
+#pvWin .pvlive .pauto {
+  order: 20 !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 5px !important;
+  font-size: 12px !important;
+  color: #9a9da8 !important;
+}
+
+/* 5c. Row 3: 멀티 출력 미리보기 카드(#wpPvMiniMon) + 리사이저(#wpPvMonResizer) */
+#wpPvMiniMon {
+  display: grid !important;
+  grid-template-columns: repeat(var(--wp-mon-cols, 1), minmax(0, 1fr)) !important;
+  gap: 16px !important;
+  align-items: stretch !important;
+  justify-items: center !important;
+  padding: 12px 16px !important;
+  margin: 0 !important;
+  background: #161618 !important;
+  border: 1px solid #2e3037 !important;
+  border-bottom: 0 !important;
+  border-radius: 10px 10px 0 0 !important;
+}
+#wpPvMiniMon .wp-pmon {
+  width: 100% !important;
+  max-width: calc(var(--wp-mon-h, 165px) * 1.65) !important;
+  display: flex !important;
+  flex-direction: column !important;
+  background: #101115 !important;
+  border-radius: 9px !important;
+  overflow: hidden !important;
+  border: 1.5px solid #353740 !important;
+  padding: 0 !important;
+}
+#wpPvMiniMon .wp-pmon.stage {
+  border-color: #ef4444 !important;
+}
+#wpPvMiniMon .wp-pmon.obs {
+  border-color: #22c55e !important;
+}
+#wpPvMiniMon .wp-pmon.cast {
+  border-color: #3b82f6 !important;
+}
+#wpPvMiniMon .wp-pmon-head {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  height: 26px !important;
+  padding: 0 10px !important;
+  font-size: 12px !important;
+  font-weight: 700 !important;
+  color: #eef0f4 !important;
+  background: #24252a !important;
+  text-align: center !important;
+  white-space: nowrap !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+}
+#wpPvMiniMon .wp-pmon.stage .wp-pmon-head {
+  background: rgba(185, 28, 28, 0.55) !important;
+  color: #fecaca !important;
+}
+#wpPvMiniMon .wp-pmon.obs .wp-pmon-head {
+  background: rgba(21, 128, 61, 0.5) !important;
+  color: #bbf7d0 !important;
+}
+#wpPvMiniMon .wp-pmon.cast .wp-pmon-head {
+  background: rgba(29, 78, 216, 0.5) !important;
+  color: #bfdbfe !important;
+}
+#wpPvMiniMon .wp-pmon-body {
+  position: relative !important;
+  width: 100% !important;
+  height: var(--wp-mon-h, 165px) !important;
+  background: #0a0b0e !important;
+  overflow: hidden !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+}
+#wpPvMiniMon .wp-pmon-stage {
+  width: 100% !important;
+  height: 100% !important;
+  position: relative !important;
+}
+#wpPvMiniMon .wp-pmon-badge {
+  position: absolute !important;
+  top: 7px !important;
+  left: 7px !important;
+  z-index: 5 !important;
+  height: 20px !important;
+  padding: 0 7px !important;
+  border-radius: 4px !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  font-size: 11px !important;
+  font-weight: 800 !important;
+  line-height: 1 !important;
+  letter-spacing: 0.02em !important;
+  background: #353740 !important;
+  color: #fff !important;
+  pointer-events: none !important;
+}
+#wpPvMiniMon .wp-pmon.stage .wp-pmon-badge {
+  background: #ef4444 !important;
+}
+#wpPvMiniMon .wp-pmon.obs .wp-pmon-badge {
+  background: #22c55e !important;
+  color: #052e16 !important;
+}
+#wpPvMiniMon .wp-pmon.cast .wp-pmon-badge {
+  background: #3b82f6 !important;
+}
+#wpPvMonResizer {
+  height: 14px !important;
+  margin: 0 0 8px 0 !important;
+  background: #1b1c20 !important;
+  border: 1px solid #2e3037 !important;
+  border-top: 1px solid #262830 !important;
+  border-radius: 0 0 10px 10px !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  cursor: ns-resize !important;
+}
+#wpPvMonResizer .wp-rz-dots {
+  width: 28px !important;
+  height: 4px !important;
+  border-radius: 2px !important;
+  background: repeating-linear-gradient(90deg, #646878 0 3px, transparent 3px 6px) !important;
+  display: block !important;
+}
+#wpPvMonResizer:hover,
+#wpPvMonResizer.on {
+  background: #24252a !important;
+}
+
+/* 5d. Row 4: 빠른 점프 바 (#wpVerseJump) */
+#wpVerseJump {
+  display: none !important;
+  align-items: center !important;
+  flex-wrap: wrap !important;
+  gap: 6px !important;
+  padding: 7px 12px !important;
+  margin: 0 0 8px 0 !important;
+  background: #1b1c20 !important;
+  border: 1px solid #2e3037 !important;
+  border-radius: 8px !important;
+}
+#wpVerseJump.on {
+  display: flex !important;
+}
+#wpVerseJump > span {
+  font-size: 12.5px !important;
+  font-weight: 600 !important;
+  color: #9a9da8 !important;
+  margin-right: 4px !important;
+  white-space: nowrap !important;
+}
+#wpVerseJump button {
+  height: 28px !important;
+  min-height: 28px !important;
+  padding: 0 11px !important;
+  border-radius: 6px !important;
+  font-size: 12.5px !important;
+  font-weight: 600 !important;
+  line-height: 1 !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  background: #24252a !important;
+  border: 1px solid #353740 !important;
+  color: #d4d7e1 !important;
+}
+#wpVerseJump button.on {
+  background: #ef4444 !important;
+  border-color: #ef4444 !important;
+  color: #fff !important;
+}
+
+/* 5e. Row 5: 크기·접기·숨김 툴바 (.pvbar) — 한 줄 정렬 */
+#pvWin .pvbar {
+  display: flex !important;
+  align-items: center !important;
+  flex-wrap: wrap !important;
+  gap: 8px 10px !important;
+  padding: 7px 12px !important;
+  margin: 0 !important;
+  background: #1b1c20 !important;
+  border: 1px solid #2e3037 !important;
+  border-radius: 8px !important;
+}
+#pvWin .pvbar .wp-pmon-sz {
+  order: 1 !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 8px !important;
+  font-size: 12.5px !important;
+  color: #c5c8d4 !important;
+  white-space: nowrap !important;
+}
+#pvWin .pvbar .wp-pmon-sz input[type="range"] {
+  width: 110px !important;
+  accent-color: #9a9da8 !important;
+}
+#pvWin .pvbar #wpPvMonPct {
+  font-size: 12px !important;
+  color: #9a9da8 !important;
+  min-width: 34px !important;
+  text-align: left !important;
+}
+#pvWin .pvbar #wpPvMonToggle {
+  order: 2 !important;
+  margin-left: auto !important;
+  height: 30px !important;
+  min-height: 30px !important;
+  padding: 0 11px !important;
+  border-radius: 6px !important;
+  font-size: 12.5px !important;
+  line-height: 1 !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+}
+#pvWin .pvbar > label[for="pvW"] {
+  order: 3 !important;
+  font-size: 12.5px !important;
+  color: #c5c8d4 !important;
+  padding-left: 8px !important;
+  border-left: 1px solid #2e3037 !important;
+}
+#pvWin .pvbar [data-z="-1"] { order: 4 !important; display: none !important; }
+#pvWin .pvbar #pvW {
+  order: 5 !important;
+  flex: 0 0 96px !important;
+  width: 96px !important;
+  accent-color: #9a9da8 !important;
+}
+#pvWin .pvbar [data-z="1"] { order: 6 !important; display: none !important; }
+#pvWin .pvbar .pvq {
+  order: 7 !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  flex-wrap: nowrap !important;
+  flex-basis: auto !important;
+  gap: 3px !important;
+}
+#pvWin .pvbar .pvq button {
+  height: 28px !important;
+  min-height: 28px !important;
+  padding: 0 8px !important;
+  font-size: 12px !important;
+  line-height: 1 !important;
+  border-radius: 5px !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+}
+#pvWin .pvbar label.chk {
+  order: 8 !important;
+  margin-left: 4px !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 6px !important;
+  font-size: 12.5px !important;
+  color: #d4d7e1 !important;
+  white-space: nowrap !important;
+}
+
+
+/* WP_V197 — 헤더 기능 찾기(#bFind) 배치 및 로고/즉석송출 버튼 스타일 */
+header .acts #bFind {
+  order: 2 !important;
+  height: 34px !important;
+  min-height: 34px !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 5px !important;
+  padding: 0 11px !important;
+  background: #24252a !important;
+  border: 1px solid #353740 !important;
+  color: #eef0f4 !important;
+  border-radius: 7px !important;
+  font-size: 13px !important;
+  font-weight: 600 !important;
+  line-height: 1 !important;
+  white-space: nowrap !important;
+}
+header .acts #bFind:hover {
+  background: #2d2f36 !important;
+  border-color: #4a4d59 !important;
+}
+header .acts #wpHeaderMenuWrap { order: 3 !important; }
+header .acts #wpUpBtn { order: 4 !important; }
+header .acts #bExport { order: 5 !important; }
+header .acts #bPres { order: 6 !important; }
+header .acts #wpSunWrap { order: 7 !important; }
+
+#pmini button[data-p="quick"],
+#pres .pb button[data-p="quick"] {
+  background: #2563eb !important;
+  border-color: #3b82f6 !important;
+  color: #fff !important;
+  font-weight: 700 !important;
+}
+#pmini button[data-p="logo"].on,
+#pres .pb button[data-p="logo"].on,
+#pvWin .pvlive .pb2 button[data-p="logo"].on {
+  background: #d97706 !important;
+  border-color: #f59e0b !important;
+  color: #fff !important;
+}
+#pres .pb button[data-p="freeze"].on,
+#pvWin .pvlive .pb2 button[data-p="freeze"].on {
+  background: #d97706 !important;
+  border-color: #f59e0b !important;
+  color: #fff !important;
+}
+
+/* WP_V198_PIXEL_ALIGN_AND_STABLE_BAR */
+
+/* 1. 상단 헤더 버튼 높이·폰트·여백·테두리 1px 단위 완전 통일 */
+header .acts {
+  display: flex !important;
+  align-items: center !important;
+  flex-wrap: nowrap !important;
+  gap: 6px !important;
+  margin-left: auto !important;
+}
+header .acts button,
+header .acts .undo button,
+header .acts #bFind,
+header .acts #wpHeaderMenuBtn,
+header .acts #wpUpBtn,
+header .acts #bExport,
+header .acts #bPres,
+header .acts #wpSunGo,
+header .acts #wpSunCfg {
+  height: 34px !important;
+  min-height: 34px !important;
+  max-height: 34px !important;
+  box-sizing: border-box !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 5px !important;
+  margin: 0 !important;
+  padding: 0 12px !important;
+  font-size: 13px !important;
+  font-weight: 600 !important;
+  line-height: 1 !important;
+  border-width: 1px !important;
+  border-style: solid !important;
+  border-radius: 7px !important;
+  white-space: nowrap !important;
+  vertical-align: middle !important;
+}
+header .acts .undo {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 4px !important;
+  margin: 0 !important;
+}
+header .acts .undo button {
+  width: 34px !important;
+  padding: 0 !important;
+}
+header .acts #bFind:focus:not(:focus-visible),
+header .acts button:focus:not(:focus-visible) {
+  outline: none !important;
+  box-shadow: none !important;
+}
+header .acts #bExport {
+  margin-right: 0 !important;
+}
+header .acts #bPres {
+  padding: 0 14px !important;
+  font-weight: 700 !important;
+}
+header .acts #wpSunWrap {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 0 !important;
+  margin: 0 !important;
+  height: 34px !important;
+}
+header .acts #wpSunGo {
+  border-radius: 7px 0 0 7px !important;
+  padding: 0 12px !important;
+  font-weight: 700 !important;
+}
+header .acts #wpSunCfg {
+  width: 32px !important;
+  padding: 0 !important;
+  border-left: 0 !important;
+  border-radius: 0 7px 7px 0 !important;
+}
+
+/* 2. 예배 순서 목록(#list) 완전 왼쪽 정렬 (grip/dot 고정 + 텍스트 좌측 정렬) */
+aside h2,
+aside .sh,
+#list {
+  text-align: left !important;
+}
+#list li {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: flex-start !important;
+  gap: 7px !important;
+  min-height: 44px !important;
+  padding: 6px 10px 6px 10px !important;
+  text-align: left !important;
+}
+#list li .grip {
+  flex: 0 0 auto !important;
+  width: 14px !important;
+  text-align: center !important;
+  margin: 0 !important;
+}
+#list li .dot {
+  flex: 0 0 auto !important;
+  margin: 0 !important;
+}
+#list li .nm {
+  flex: 1 1 auto !important;
+  min-width: 0 !important;
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: flex-start !important;
+  justify-content: center !important;
+  text-align: left !important;
+  padding: 2px 2px !important;
+  margin: 0 !important;
+  min-height: 32px !important;
+  line-height: 1.3 !important;
+}
+#list li .nm small,
+#list li .nm span {
+  display: block !important;
+  width: 100% !important;
+  text-align: left !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+  white-space: nowrap !important;
+}
+
+/* 3. 발표 중 하단 미니바(#pmini) & 하단 단축키바(#wpShortcutBar) 크기 완전 고정 (토글 시 흔들림 제거) */
+#pmini {
+  left: 16px !important;
+  right: 16px !important;
+  width: auto !important;
+  max-width: none !important;
+  box-sizing: border-box !important;
+  align-items: center !important;
+  gap: 6px !important;
+  padding: 8px 12px !important;
+}
+body.pvdock #pmini {
+  left: 16px !important;
+  right: calc(var(--dw, 42vw) + 16px) !important;
+}
+#pmini #pmT {
+  flex: 0 0 auto !important;
+  min-width: 92px !important;
+  white-space: nowrap !important;
+  font-weight: 700 !important;
+}
+#pmini #wpPminiActive {
+  flex: 1 1 280px !important;
+  min-width: 220px !important;
+  height: 26px !important;
+  min-height: 26px !important;
+  max-height: 26px !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  flex-wrap: nowrap !important;
+  gap: 5px !important;
+  overflow: hidden !important;
+}
+#pmini .cambar {
+  flex: 0 0 auto !important;
+  flex-wrap: nowrap !important;
+}
+#pmini button {
+  height: 32px !important;
+  min-height: 32px !important;
+  max-height: 32px !important;
+  box-sizing: border-box !important;
+  font-weight: 600 !important;
+  border-width: 1px !important;
+}
+#pmini button.on {
+  font-weight: 600 !important;
+  border-width: 1px !important;
+}
+#wpShortcutBar {
+  height: 32px !important;
+  min-height: 32px !important;
+  max-height: 32px !important;
+  overflow: hidden !important;
+  box-sizing: border-box !important;
+}
+#wpShortcutBar .wp-sb-active {
+  height: 24px !important;
+  min-height: 24px !important;
+  max-height: 24px !important;
+  flex-wrap: nowrap !important;
+  overflow: hidden !important;
+}
+
+/* WP_V1913_PILL_NO_SHRINK */
+.wp-sb-pill {
+  flex: 0 0 auto !important;
+  box-sizing: border-box !important;
+  height: 22px !important;
+  padding: 0 9px !important;
+  gap: 5px !important;
+  justify-content: center !important;
+  overflow: visible !important;
+}
+.wp-sb-pill i {
+  flex: 0 0 auto !important;
+  width: 6px !important;
+  height: 6px !important;
+}
+#pmini #wpPminiActive {
+  flex: 1 1 360px !important;
+  min-width: 240px !important;
+  height: 26px !important;
+  min-height: 26px !important;
+  max-height: 26px !important;
+  flex-wrap: nowrap !important;
+  overflow-x: auto !important;
+  overflow-y: hidden !important;
+  scrollbar-width: none !important;
+}
+#pmini #wpPminiActive::-webkit-scrollbar {
+  display: none !important;
+}
+
+/* WP_V1915_SLEEK_HEADER_TOOLBAR — 상단 툴바 차분한 다크 통일 디자인 + 픽셀 단위 수직 정렬 */
+header .acts {
+  display: flex !important;
+  align-items: center !important;
+  flex-wrap: nowrap !important;
+  gap: 6px !important;
+  margin-left: auto !important;
+}
+header .acts button,
+header .acts .undo button,
+header .acts #bFind,
+header .acts #wpHeaderMenuBtn,
+header .acts #wpUpBtn,
+header .acts #bExport,
+header .acts #bPres,
+header .acts #wpSunGo,
+header .acts #wpSunCfg {
+  height: 32px !important;
+  min-height: 32px !important;
+  max-height: 32px !important;
+  box-sizing: border-box !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 6px !important;
+  margin: 0 !important;
+  padding: 0 12px !important;
+  font-family: "Noto Sans KR", "Malgun Gothic", -apple-system, BlinkMacSystemFont, sans-serif !important;
+  font-size: 12.5px !important;
+  font-weight: 600 !important;
+  letter-spacing: -0.01em !important;
+  line-height: 1 !important;
+  border-radius: 7px !important;
+  border: 1px solid #32353f !important;
+  background: #1f2127 !important;
+  color: #e2e5ed !important;
+  white-space: nowrap !important;
+  vertical-align: middle !important;
+  transition: background 0.14s ease, border-color 0.14s ease, color 0.14s ease !important;
+}
+header .acts button:hover,
+header .acts #bFind:hover,
+header .acts #wpHeaderMenuBtn:hover,
+header .acts #wpUpBtn:hover,
+header .acts #bExport:hover {
+  background: #2a2d36 !important;
+  border-color: #474b59 !important;
+  color: #ffffff !important;
+}
+header .acts .wp-hic {
+  display: block !important;
+  flex: 0 0 auto !important;
+  opacity: 0.9 !important;
+}
+header .acts button > span {
+  display: inline-block !important;
+  line-height: 1 !important;
+  transform: translateY(-0.5px) !important;
+}
+header .acts .undo {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 4px !important;
+  margin: 0 2px 0 0 !important;
+}
+header .acts .undo button {
+  width: 32px !important;
+  padding: 0 !important;
+  color: #b4b8c5 !important;
+}
+header .acts #bExport {
+  color: #d5dae6 !important;
+  margin-right: 4px !important;
+}
+header .acts #bPres {
+  background: #dc2626 !important;
+  border-color: #ef4444 !important;
+  color: #ffffff !important;
+  font-weight: 700 !important;
+  padding: 0 13px !important;
+}
+header .acts #bPres:hover {
+  background: #b91c1c !important;
+  border-color: #dc2626 !important;
+}
+header .acts #wpSunWrap {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 0 !important;
+  margin: 0 !important;
+  height: 32px !important;
+}
+header .acts #wpSunGo {
+  background: #15803d !important;
+  border-color: #16a34a !important;
+  color: #ffffff !important;
+  font-weight: 700 !important;
+  padding: 0 12px !important;
+  border-radius: 7px 0 0 7px !important;
+}
+header .acts #wpSunGo:hover {
+  background: #166534 !important;
+  border-color: #15803d !important;
+}
+header .acts #wpSunCfg {
+  width: 30px !important;
+  padding: 0 !important;
+  background: #14532d !important;
+  border-color: #16a34a !important;
+  border-left: 1px solid rgba(255, 255, 255, 0.16) !important;
+  color: #dcfce7 !important;
+  border-radius: 0 7px 7px 0 !important;
+}
+header .acts #wpSunCfg:hover {
+  background: #166534 !important;
+  color: #ffffff !important;
+}
+
+
+/* ==========================================================================
+   WP_V1916_LOGO_OWN_FIX — 로고 '따로 정하기'(.lgown/.lged/.lgpos/range) 레이아웃·다크테마 수정
+   ========================================================================== */
+.lgown {
+  background: #1b1c20 !important;
+  border: 1px solid #2e3037 !important;
+  border-radius: 10px !important;
+  padding: 12px !important;
+  margin: 10px 0 !important;
+  overflow: hidden !important;
+  box-sizing: border-box !important;
+}
+.lgown > b {
+  display: inline-block;
+  font-size: 13px !important;
+  font-weight: 700 !important;
+  color: #eef0f4 !important;
+}
+.lgown > .hint {
+  display: inline-block;
+  font-size: 11.5px !important;
+  color: #9a9da8 !important;
+  margin: 0 0 0 4px !important;
+}
+
+/* 좁은 우측 세부 설정 패널(.eform) 안에서 가로 넘침 방지: 미리보기 상단 + 설정 하단 세로 배치 */
+.lgown .lged {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 10px !important;
+  margin-top: 10px !important;
+  width: 100% !important;
+  min-width: 0 !important;
+}
+.lgown .lged-p {
+  order: -1 !important;
+  width: 100% !important;
+  max-width: 320px !important;
+  margin: 0 auto !important;
+}
+.lgown .lged-l {
+  width: 100% !important;
+  min-width: 0 !important;
+}
+
+/* 넓은 '로고 설정' 모달 안에서는 2단 배치 유지 (좁으면 1단 전환) */
+dialog .lged {
+  display: grid !important;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr) !important;
+  gap: 14px !important;
+  align-items: start !important;
+}
+@media (max-width: 640px) {
+  dialog .lged {
+    grid-template-columns: 1fr !important;
+  }
+}
+
+.lged-p .sl {
+  width: 100% !important;
+  border-radius: 8px !important;
+  border: 1px solid #2e3037 !important;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35) !important;
+}
+
+.lged-l label {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  font-size: 12px !important;
+  font-weight: 600 !important;
+  color: #b4b8c5 !important;
+  margin: 9px 0 4px !important;
+}
+.lged-l label:first-child {
+  margin-top: 0 !important;
+}
+.lged-l label output {
+  color: #eef0f4 !important;
+  font-weight: 700 !important;
+  font-variant-numeric: tabular-nums !important;
+}
+.lged-l select {
+  width: 100% !important;
+  height: 32px !important;
+  font-size: 12.5px !important;
+  padding: 0 8px !important;
+}
+
+/* 슬라이더(input[type=range])에 전역 박스 테두리·패딩이 덮어씌워지는 문제 해결 */
+.lged-l input[type="range"],
+.eform input[type="range"],
+dialog input[type="range"] {
+  width: 100% !important;
+  height: 20px !important;
+  padding: 0 !important;
+  margin: 2px 0 !important;
+  background: transparent !important;
+  border: none !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  accent-color: #3b82f6 !important;
+  cursor: pointer !important;
+}
+.lged-l input[type="range"]:focus,
+.eform input[type="range"]:focus,
+dialog input[type="range"]:focus {
+  box-shadow: none !important;
+  border: none !important;
+}
+
+/* 3x3 위치 선택 그리드: 전역 button 스타일 충돌 제거 + 선택 상태 강조 */
+.lgpos {
+  display: grid !important;
+  grid-template-columns: repeat(3, 34px) !important;
+  gap: 5px !important;
+  align-items: center !important;
+  margin: 4px 0 2px !important;
+}
+.lgpos .hint {
+  grid-column: 1 / 4 !important;
+  margin: 3px 0 0 !important;
+  font-size: 11.5px !important;
+  color: #9a9da8 !important;
+}
+.lgpos button {
+  width: 34px !important;
+  height: 24px !important;
+  min-height: 24px !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  background: #141416 !important;
+  border: 1px solid #353740 !important;
+  border-radius: 5px !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  position: relative !important;
+}
+.lgpos button::after {
+  content: "" !important;
+  width: 5px !important;
+  height: 5px !important;
+  border-radius: 50% !important;
+  background: #4b4e5a !important;
+  display: block !important;
+}
+.lgpos button:hover {
+  background: #24252a !important;
+  border-color: #60a5fa !important;
+}
+.lgpos button:hover::after {
+  background: #93c5fd !important;
+}
+.lgpos button.on {
+  background: #2563eb !important;
+  border-color: #60a5fa !important;
+  box-shadow: 0 0 0 1px rgba(96, 165, 250, 0.35) !important;
+}
+.lgpos button.on::after {
+  background: #ffffff !important;
+  width: 6px !important;
+  height: 6px !important;
+}
+
+.lged-l .tools {
+  margin-top: 10px !important;
+  display: flex !important;
+  justify-content: flex-end !important;
+}
+.lged-l .tools button[data-lgreset] {
+  height: 28px !important;
+  min-height: 28px !important;
+  padding: 0 11px !important;
+  font-size: 12px !important;
+  font-weight: 600 !important;
+  background: #24252a !important;
+  border: 1px solid #353740 !important;
+  color: #cbd0da !important;
+}
+.lged-l .tools button[data-lgreset]:hover {
+  background: #2e3037 !important;
+  border-color: #4b4e5a !important;
+  color: #ffffff !important;
+}
+
+/* 로고 목록(.lgli) 및 가사 템플릿 카드(.lyti) 다크테마 테두리 보정 */
+.lgli,
+.lyti {
+  border-color: #2e3037 !important;
+  background: #1b1c20 !important;
+}
+
+/* WP_V1918_QA_POLISH */
+/* 1. #pvWin 내 모니터 카드(.wp-pmon.mon)가 전역 MONCSS(.mon { position:absolute; inset:0 })와 충돌해 화면을 덮던 치명적 버그 수정 */
+#wpPvMiniMon .wp-pmon.mon {
+  position: relative !important;
+  inset: auto !important;
+  container-type: normal !important;
+  border-color: #a855f7 !important;
+  background: #101115 !important;
+  color: #eef0f4 !important;
+  display: flex !important;
+  flex-direction: column !important;
+}
+#wpPvMiniMon .wp-pmon.mon .wp-pmon-head {
+  background: rgba(126, 34, 206, 0.52) !important;
+  color: #e9d5ff !important;
+}
+#wpPvMiniMon .wp-pmon.mon .wp-pmon-badge {
+  background: #9333ea !important;
+  color: #fff !important;
+}
+#wpPvMiniMon .wp-pmon-stage {
+  overflow: hidden !important;
+}
+#wpPvMiniMon .wp-pmon-stage > .mon {
+  position: absolute !important;
+  inset: 0 !important;
+  width: 100% !important;
+  height: 100% !important;
+  container-type: size !important;
+}
+
+/* 2. 검수 사이드바(body.chk-on) 열림 시 미리보기(.epv)가 60px로 찌그러지고 헤더가 깨지는 현상 수정 */
+@media (max-width: 1600px) {
+  body.chk-on .ebody.side {
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 12px !important;
+  }
+  body.chk-on .ebody.side .vsplit {
+    display: none !important;
+  }
+  body.chk-on .ebody.side .epv {
+    position: static !important;
+    max-height: none !important;
+    border: 0 !important;
+    padding: 0 !important;
+    overflow: visible !important;
+    width: 100% !important;
+  }
+  body.chk-on .ebody.side .pvsc {
+    overflow: visible !important;
+  }
+  body.chk-on header {
+    flex-wrap: wrap !important;
+    row-gap: 6px !important;
+    height: auto !important;
+    min-height: 48px !important;
+    padding-top: 6px !important;
+    padding-bottom: 6px !important;
+  }
+  body.chk-on #planName {
+    min-width: 110px !important;
+    max-width: 180px !important;
+  }
+}
+
+/* 3. 1024px 등 좁은 해상도에서 헤더 버튼 줄바꿈/잘림 최소화 */
+@media (max-width: 1120px) {
+  header {
+    gap: 6px !important;
+    padding: 6px 10px !important;
+  }
+  header #planName {
+    min-width: 100px !important;
+    max-width: 160px !important;
+  }
+  header .hbtn,
+  header button {
+    padding-left: 8px !important;
+    padding-right: 8px !important;
+    font-size: 12px !important;
+  }
+}
+
+/* 4. 다이얼로그 섹션 구분선(.gh)이 순백색으로 눈부시게 보이던 부분 다크테마에 맞게 부드럽게 보정 */
+dialog .gh,
+.gh {
+  border-bottom: 1px solid #2e3037 !important;
+  padding-bottom: 8px !important;
+  margin-bottom: 10px !important;
+}
+
+/* 5. 글자 모양(.sg / .row2)의 글꼴 입력창(.ffr)이 좁아 잘리거나 옆 칸과 겹치던 문제 수정 */
+.sg > *:has(.ffr),
+.eform .row > *:has(.ffr),
+.eform .row2 > *:has(.ffr) {
+  grid-column: 1 / -1 !important;
+  min-width: 0 !important;
+}
+.ffr {
+  display: flex !important;
+  gap: 6px !important;
+  align-items: center !important;
+  width: 100% !important;
+  min-width: 0 !important;
+}
+.ffr input {
+  flex: 1 1 auto !important;
+  min-width: 0 !important;
+}
+.ffr button {
+  flex: 0 0 auto !important;
+  white-space: nowrap !important;
+  padding: 4px 10px !important;
+  font-size: 12px !important;
+}
+
+/* WP_V1920_RED_BAND_AND_QUICK_FIX */
+/* 1. 전체 미리보기 카드 상단 띠(.wp-pmon-head) 안의 .wp-pmon-lbl이 이전 absolute 규칙과 충돌해 잘리던 문제 수정 */
+#wpPvMiniMon .wp-pmon-head {
+  position: relative !important;
+  height: 28px !important;
+  min-height: 28px !important;
+  padding: 0 10px !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  overflow: hidden !important;
+}
+#wpPvMiniMon .wp-pmon-head .wp-pmon-lbl {
+  position: static !important;
+  top: auto !important;
+  left: auto !important;
+  right: auto !important;
+  bottom: auto !important;
+  background: transparent !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  font-size: 12px !important;
+  font-weight: 700 !important;
+  line-height: 1.2 !important;
+  color: inherit !important;
+  white-space: nowrap !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+  max-width: 100% !important;
+}
+
+/* 2. 즉석 송출(.wp-qres / .wp-qslides) 활성 카드의 빨간 테두리가 스크롤 박스 끝에서 잘리지 않도록 여백 확보 */
+.wp-qres {
+  padding: 4px !important;
+}
+.wp-qslides {
+  padding: 2px !important;
+}
+.wp-qslide.live {
+  border: 2px solid #ef4444 !important;
+  box-shadow: 0 0 0 1px rgba(239, 68, 68, 0.35) !important;
+}
+
+/* WP_V1921_DESIGN_POLISH */
+/* 1. 전체 미리보기 카드 상단 띠(.wp-pmon-head): 이중 빨간/초록/파랑/보라 박스 완전 제거 & 인라인 배지 정돈 */
+#wpPvMiniMon .wp-pmon-head {
+  gap: 7px !important;
+  padding: 0 10px !important;
+  height: 30px !important;
+  min-height: 30px !important;
+}
+#wpPvMiniMon .wp-pmon.stage .wp-pmon-lbl,
+#wpPvMiniMon .wp-pmon.stage.idle .wp-pmon-lbl,
+#wpPvMiniMon .wp-pmon.obs .wp-pmon-lbl,
+#wpPvMiniMon .wp-pmon.obs.live .wp-pmon-lbl,
+#wpPvMiniMon .wp-pmon.cast .wp-pmon-lbl,
+#wpPvMiniMon .wp-pmon.mon .wp-pmon-lbl {
+  background: transparent !important;
+  border: 0 !important;
+  padding: 0 !important;
+  position: static !important;
+  color: inherit !important;
+  font-size: 12px !important;
+  font-weight: 700 !important;
+}
+#wpPvMiniMon .wp-pmon-head .wp-pmon-badge {
+  position: static !important;
+  top: auto !important;
+  left: auto !important;
+  height: 18px !important;
+  padding: 0 6px !important;
+  border-radius: 4px !important;
+  font-size: 10px !important;
+  font-weight: 800 !important;
+  line-height: 1 !important;
+  flex: none !important;
+}
+
+/* 2. #pvWin 하단 리사이즈 안내 바 여백 및 구분선 정돈 */
+#pvWin .pwf,
+#pvWin .pw-foot {
+  padding: 6px 14px !important;
+  border-top: 1px solid #262830 !important;
+  background: #141416 !important;
+  color: #7d818e !important;
+  font-size: 11px !important;
+}
+
+/* 3. 기능 찾기(Ctrl+K) 목록: 과한 테두리 박스 대신 깔끔한 커맨드 팔레트 스타일 */
+dialog .cmdl {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 2px !important;
+  padding: 4px 2px !important;
+}
+dialog .cmdl button {
+  border: 1px solid transparent !important;
+  background: transparent !important;
+  border-radius: 7px !important;
+  padding: 8px 12px !important;
+  min-height: 38px !important;
+  transition: background 0.12s, border-color 0.12s !important;
+}
+dialog .cmdl button:hover,
+dialog .cmdl button.on {
+  background: #24252a !important;
+  border-color: #353740 !important;
+  color: #ffffff !important;
+}
+
+/* 4. 예배 목록 다이얼로그: 현재 열린 예배 카드 내부의 중복 테두리 제거 */
+dialog .plan-r button:first-child,
+dialog .prw > button:first-child,
+dialog .plw button:first-child,
+dialog .plr > button:first-child {
+  border: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+}
+
+/* 5. 카운트다운 등 다이얼로그 본문 하단 여백 및 과도한 파란 외곽선 완화 */
+dialog .db {
+  padding-bottom: 22px !important;
+}
+dialog .cdbox,
+dialog .pend,
+dialog .perow {
+  border-color: #2e3037 !important;
+}
+
+/* 6. 방송실 도구 상단 제어 버튼: 꺼짐 상태 중립 차콜, 켜짐(.on) 상태 강조 */
+#wpUpOverlay .wp-btn[data-a="logo"].on {
+  background: #d97706 !important;
+  border-color: #f59e0b !important;
+  color: #ffffff !important;
+}
+#wpUpOverlay .wp-btn[data-a="freeze"].on {
+  background: #2563eb !important;
+  border-color: #3b82f6 !important;
+  color: #ffffff !important;
+}
+
+/* 7. 상단 #srcbar 항목 간격 정돈 */
+#srcbar {
+  gap: 10px 16px !important;
+}
+
+/* WP_V1924_PVWIN_SCROLL_AND_COMPACT */
+/* 720p 등 세로가 낮은 화면에서도 전체 미리보기 하단 슬라이드 목록이 항상 보이도록 상단 높이 최적화 */
+@media (max-height: 820px) {
+  #pvWin {
+    --wp-mon-h: 112px;
+  }
+  #pvWin .pvtop {
+    padding: 6px 12px 6px 12px !important;
+  }
+  #wpPvOutputs {
+    padding: 4px 10px !important;
+    margin-bottom: 5px !important;
+  }
+  #pvWin .pvlive {
+    padding: 6px 8px !important;
+    margin-bottom: 6px !important;
+  }
+  #wpPvMiniMon {
+    padding: 6px 10px !important;
+  }
+}
+
+
+/* v1.9.29: 즉석 송출 찬양 템플릿·배치 바 */
+.wp-qopts {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 10px;
+  background: #16171b;
+  border: 1px solid #2a2c34;
+  border-radius: 8px;
+  font-size: 12px;
+  color: #b4b7c2;
+}
+.wp-qopts label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  white-space: nowrap;
+}
+.wp-qopts select {
+  background: #1b1c20 !important;
+  border: 1px solid #353740 !important;
+  color: #eef0f4 !important;
+  border-radius: 6px !important;
+  padding: 4px 8px !important;
+  font-size: 12px !important;
+  min-height: 28px !important;
+  max-width: 190px;
+}
+.wp-qopts .wp-btn {
+  padding: 4px 10px !important;
+  font-size: 12px !important;
+  min-height: 28px !important;
+  margin-left: auto;
+}
+
+/* WP_V1937_OWN_BLUE_RING_FIX */
+/* 기본값과 다른 옵션을 선택했을 때 파란 테두리/띠가 계속 남아있는 문제 제거 (포커스 시에만 은은하게 표시) */
+fieldset.split.own {
+  border-color: var(--line) !important;
+  background: transparent !important;
+}
+.sg .own,
+.sg select.own,
+.sg input.own {
+  border-color: var(--line) !important;
+  box-shadow: none !important;
+}
+.sg .own:focus,
+.sg select.own:focus,
+.sg input.own:focus {
+  border-color: #6b7280 !important;
+  box-shadow: 0 0 0 2px rgba(107, 114, 128, 0.25) !important;
+  outline: none !important;
+}
+
+/* WP_V1938_PERF_OPTIMIZATION */
+.lytl .lyti {
+  content-visibility: auto;
+  contain-intrinsic-size: 220px 160px;
+}
+
+/* WP_V1945_COMPACT_SIDEBAR_AND_HOVER_MV */
+header {
+  padding-top: 6px !important;
+  padding-bottom: 6px !important;
+  min-height: 0 !important;
+}
+#srcbar, #srcBar, .srcbar {
+  padding-top: 3px !important;
+  padding-bottom: 3px !important;
+  font-size: 11px !important;
+}
+main {
+  padding-top: 8px !important;
+  padding-bottom: 8px !important;
+}
+#order.card {
+  padding: 8px 6px !important;
+}
+#order h2 {
+  font-size: 13px !important;
+  margin: 0 0 5px 2px !important;
+  line-height: 1.25 !important;
+}
+#list {
+  gap: 1px !important;
+}
+#list li {
+  position: relative !important;
+  padding: 2px 5px !important;
+  gap: 5px !important;
+  border-radius: 5px !important;
+  min-height: 24px !important;
+}
+#list li .grip {
+  display: none !important;
+}
+#list li .dot {
+  width: 6px !important;
+  height: 6px !important;
+  flex-shrink: 0 !important;
+}
+#list li .nm {
+  min-height: 20px !important;
+  padding: 1px 0 !important;
+  line-height: 1.2 !important;
+  display: flex !important;
+  flex-direction: row !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 4px !important;
+  min-width: 0 !important;
+  flex: 1 1 auto !important;
+}
+#list li .nm small {
+  display: none !important;
+}
+#list li .nm span {
+  font-size: 11.5px !important;
+  font-weight: 500 !important;
+  white-space: nowrap !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+  display: block !important;
+  width: 100% !important;
+}
+#list li .wp-ord-badge {
+  font-size: 8.5px !important;
+  padding: 1px 4px !important;
+  line-height: 1.1 !important;
+  flex-shrink: 0 !important;
+}
+#list li .cb {
+  font-size: 9px !important;
+  padding: 0 4px !important;
+  min-width: 15px !important;
+  height: 15px !important;
+  line-height: 15px !important;
+  flex-shrink: 0 !important;
+}
+#addRow {
+  margin-top: 6px !important;
+  padding-top: 6px !important;
+  gap: 4px !important;
+}
+#addRow p {
+  font-size: 11px !important;
+  margin: 0 0 2px !important;
+}
+#addRow button {
+  font-size: 11px !important;
+  padding: 3px 6px !important;
+  min-height: 24px !important;
+  border-radius: 6px !important;
+}
+
+/* Order move buttons (▲/▼): strictly visible ONLY on mouse hover */
+#list li .mv,
+#list li.on .mv,
+#list li:focus-within .mv {
+  display: none !important;
+  opacity: 0 !important;
+  pointer-events: none !important;
+}
+#list li:hover .mv,
+#list li.on:hover .mv {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  opacity: 1 !important;
+  pointer-events: auto !important;
+  position: absolute !important;
+  top: 50% !important;
+  transform: translateY(-50%) !important;
+  width: 20px !important;
+  min-width: 20px !important;
+  max-width: 20px !important;
+  height: 20px !important;
+  min-height: 0 !important;
+  max-height: 20px !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  font-size: 9px !important;
+  line-height: 1 !important;
+  border-radius: 4px !important;
+  background: #1e222a !important;
+  border: 1px solid rgba(255, 255, 255, 0.16) !important;
+  color: #e2e8f0 !important;
+  z-index: 4 !important;
+}
+#list li:hover .mv[data-a="up"] {
+  right: 24px !important;
+  box-shadow: -10px 0 12px 4px #181b21 !important;
+}
+#list li.on:hover .mv[data-a="up"] {
+  box-shadow: -10px 0 12px 4px #1d2432 !important;
+}
+#list li:hover .mv[data-a="dn"] {
+  right: 2px !important;
+}
+#list li:hover .mv:hover {
+  background: #3b82f6 !important;
+  border-color: #60a5fa !important;
+  color: #ffffff !important;
+}
+
+/* WP_V1946_POLISH */
+#list li:hover .cb {
+  opacity: 0 !important;
+  pointer-events: none !important;
+}
+#wpLanLinks code {
+  background: #141416;
+  border: 1px solid #2e3037;
+  border-radius: 5px;
+  padding: 2px 6px;
+  color: #93c5fd;
+  font-size: 11.5px;
+}
+#wpUpModal .wp-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+#wpUpModal .wp-item b {
+  flex: 0 0 auto;
+  white-space: nowrap;
+}
+#wpUpModal .wp-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 700;
+  background: #24252a;
+  border: 1px solid #353740;
+  color: #93c5fd;
+  white-space: nowrap;
+  flex: 0 0 auto;
+}
+
+/* WP_V1947_UX_POLISH */
+/* 1. Never let display:!important override HTML [hidden] on presenter / mini bars */
+[hidden],
+#pmini [hidden],
+#pmini button[hidden],
+#pvWin [hidden],
+#pvWin .pvlive [hidden],
+#pvWin .pvlive .pb2 button[hidden],
+#pvWin .pvlive .pb2 [hidden],
+#pres [hidden],
+#pres button[hidden] {
+  display: none !important;
+}
+
+/* 2. Keep #pmini compact on one clean horizontal row without duplicate status pills */
+#pmini {
+  flex-wrap: nowrap !important;
+  overflow-x: auto !important;
+  padding: 5px 10px !important;
+  gap: 5px !important;
+}
+#pmini > * {
+  flex-shrink: 0 !important;
+}
+#pmini .wp-sb-active {
+  display: none !important;
+}
+#pmini button {
+  padding: 0 9px !important;
+  font-size: 12px !important;
+}
+
+/* 3. Align header menu dropdown flush-left under '메뉴 ▾' button */
+#wpHeaderMenuDrop {
+  left: 0 !important;
+  right: auto !important;
+}
+
+/* 4. Prevent <select> text clipping in right editor & Ctrl+J quick call */
+.eform select,
+#wpQuickOverlay select {
+  padding-right: 26px !important;
+  text-overflow: ellipsis !important;
+  font-size: 12.5px !important;
+}
+#wpQuickOverlay .wp-qopts select {
+  max-width: 240px !important;
+}
+
+/* 5. Sidebar empty-item indicator ('미입력') + order header badge */
+#list li .wp-ord-badge.empty {
+  background: rgba(245, 158, 11, 0.12) !important;
+  border: 1px solid rgba(245, 158, 11, 0.34) !important;
+  color: #f6c453 !important;
+  font-size: 8.5px !important;
+  height: 15px !important;
+  line-height: 13px !important;
+  padding: 0 4px !important;
+  border-radius: 4px !important;
+  font-weight: 600 !important;
+}
+#list li.wp-empty .nm span {
+  color: #9aa0ad !important;
+}
+#order h2 {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 6px !important;
+}
+#wpEmptySummary {
+  height: 18px !important;
+  min-height: 0 !important;
+  max-height: 18px !important;
+  padding: 0 6px !important;
+  margin: 0 !important;
+  font-size: 10px !important;
+  font-weight: 600 !important;
+  border-radius: 999px !important;
+  background: rgba(245, 158, 11, 0.14) !important;
+  border: 1px solid rgba(245, 158, 11, 0.38) !important;
+  color: #fcd34d !important;
+  cursor: pointer !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  line-height: 1 !important;
+  flex-shrink: 0 !important;
+}
+#wpEmptySummary:hover {
+  background: rgba(245, 158, 11, 0.26) !important;
+}
+
+/* 6. Quick Call (Ctrl+J) recent chips & keyboard highlight */
+.wp-qrec {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin-bottom: 8px;
+}
+.wp-qrec-lbl {
+  font-size: 11px;
+  color: #8e929f;
+  margin-right: 2px;
+}
+.wp-qrec button {
+  height: 24px !important;
+  min-height: 24px !important;
+  padding: 0 9px !important;
+  border-radius: 999px !important;
+  font-size: 11.5px !important;
+  background: #24252a !important;
+  border: 1px solid #353740 !important;
+  color: #cbd5e1 !important;
+}
+.wp-qrec button:hover {
+  border-color: #3b82f6 !important;
+  color: #93c5fd !important;
+}
+#wpQuickRes .wp-qitem.sel,
+#wpQuickRes .wp-qslide.sel {
+  border-color: #3b82f6 !important;
+  background: rgba(59, 130, 246, 0.16) !important;
+  box-shadow: 0 0 0 1px #3b82f6 !important;
+}
+.wp-qhint {
+  font-size: 11px;
+  color: #8e929f;
+  margin-top: 6px;
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+/* 7. FREEZE active warning banner (click to unfreeze) */
+.wp-frz-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 7px 12px;
+  margin: 0 0 8px 0;
+  border-radius: 8px;
+  background: rgba(245, 158, 11, 0.18);
+  border: 1.5px solid #f59e0b;
+  color: #fef08a;
+  font-size: 12.5px;
+  font-weight: 700;
+}
+.wp-frz-banner button {
+  height: 26px !important;
+  min-height: 26px !important;
+  padding: 0 10px !important;
+  border-radius: 6px !important;
+  font-size: 12px !important;
+  font-weight: 700 !important;
+  background: #f59e0b !important;
+  border-color: #f59e0b !important;
+  color: #141416 !important;
+}
+.wp-frz-banner button:hover {
+  background: #fbbf24 !important;
+}
+
+/* 8. Active camera & stage-camera buttons highlighted in green */
+.cambar button.on,
+#pres .cambar button.on,
+#pmini .cambar button.on,
+#pCamQ button.on,
+button[data-stcam].on,
+button[data-camq].on {
+  background: #16a34a !important;
+  border-color: #22c55e !important;
+  color: #ffffff !important;
+  font-weight: 700 !important;
+  box-shadow: 0 0 0 1px rgba(34, 197, 94, 0.35), 0 0 12px rgba(34, 197, 94, 0.25) !important;
+}
+.cambar button.on:hover,
+#pres .cambar button.on:hover,
+#pmini .cambar button.on:hover,
+#pCamQ button.on:hover,
+button[data-stcam].on:hover,
+button[data-camq].on:hover {
+  background: #15803d !important;
+  border-color: #4ade80 !important;
+  color: #ffffff !important;
+}
+
+/* 9. Prevent overscroll bleed on all scrollable modal/popup/panel regions */
+.wp-qbox-b,
+.wp-qres,
+.fpop,
+#chkB,
+#pres .pstrip,
+#pres .pnx,
+.epv .pvsc {
+  overscroll-behavior: contain !important;
+}
+
+/* 10. Clean up link/list/toolbar buttons previously clashed by global button:not(...) rule */
+button.lk {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 4px !important;
+  margin-top: 6px !important;
+  padding: 4px 10px !important;
+  min-height: 28px !important;
+  height: auto !important;
+  font-size: 12px !important;
+  font-weight: 600 !important;
+  line-height: 1.2 !important;
+  text-decoration: none !important;
+  background: rgba(59, 130, 246, 0.12) !important;
+  border: 1px solid rgba(59, 130, 246, 0.35) !important;
+  border-radius: 6px !important;
+  color: #93c5fd !important;
+  cursor: pointer !important;
+}
+button.lk:hover {
+  background: rgba(59, 130, 246, 0.22) !important;
+  border-color: #60a5fa !important;
+  color: #ffffff !important;
+}
+.tp button.lk,
+.ca button.lk {
+  margin-top: 0 !important;
+}
+.tp button.lk {
+  background: rgba(239, 68, 68, 0.12) !important;
+  border-color: rgba(239, 68, 68, 0.38) !important;
+  color: #fca5a5 !important;
+}
+.tp button.lk:hover {
+  background: #ef4444 !important;
+  border-color: #ef4444 !important;
+  color: #ffffff !important;
+}
+
+/* Clean flat list items inside font picker, song library, and plan list */
+.fpop button {
+  background: transparent !important;
+  border: 0 !important;
+  border-radius: 6px !important;
+  padding: 6px 10px !important;
+  min-height: 30px !important;
+  text-align: left !important;
+  color: #eef0f4 !important;
+}
+.fpop button:hover,
+.fpop button.on {
+  background: #24252a !important;
+  color: #ffffff !important;
+}
+.ll button,
+.lib button,
+.lf #lbF button {
+  background: transparent !important;
+  border: 1px solid transparent !important;
+  border-radius: 6px !important;
+  padding: 5px 9px !important;
+  color: #e2e6ef !important;
+}
+.ll button:hover,
+.lib button:hover,
+.lf #lbF button:hover {
+  background: #24252a !important;
+  border-color: #353740 !important;
+}
+.ll button.on,
+.lf #lbF button.on {
+  background: #ef4444 !important;
+  border-color: #ef4444 !important;
+  color: #ffffff !important;
+}
+.pr .pn {
+  background: transparent !important;
+  border: 0 !important;
+  padding: 6px 8px !important;
+}
+.pr .pn:hover {
+  background: rgba(255, 255, 255, 0.04) !important;
+}
+.slt button {
+  background: rgba(16, 17, 21, 0.84) !important;
+  border: 1px solid rgba(255, 255, 255, 0.16) !important;
+  padding: 0 6px !important;
+  min-height: 0 !important;
+  height: 24px !important;
+  font-size: 12px !important;
+}
+.slt button:hover {
+  background: #ef4444 !important;
+  border-color: #ef4444 !important;
+}
+#toast button {
+  background: rgba(255, 255, 255, 0.1) !important;
+  border: 1px solid rgba(255, 255, 255, 0.25) !important;
+  color: #fca5a5 !important;
+  padding: 4px 10px !important;
+  min-height: 28px !important;
+  text-decoration: none !important;
+}
