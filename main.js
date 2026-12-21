@@ -23,9 +23,11 @@ function createMain() {
       const m = k => (features || '').match(new RegExp('(?:^|,)\\s*' + k + '=(-?\\d+)'));
       if (!m('left')) return { action: 'allow', overrideBrowserWindowOptions: { width: 1024, height: 640, autoHideMenuBar: true, icon: ICON, backgroundColor: '#000000', title: ttl } };
       const d = screen.getDisplayNearestPoint({ x: +m('left')[1] + 10, y: +m('top')[1] + 10 });
+      const isMac = process.platform === 'darwin';
       return { action: 'allow', overrideBrowserWindowOptions: {
         x: d.bounds.x, y: d.bounds.y, width: d.bounds.width, height: d.bounds.height,
-        fullscreen: true, frame: false, autoHideMenuBar: true, icon: ICON, backgroundColor: '#000000', title: ttl } };
+        fullscreen: !isMac, simpleFullscreen: isMac, frame: false, hasShadow: !isMac,
+        enableLargerThanScreen: isMac, autoHideMenuBar: true, icon: ICON, backgroundColor: '#000000', title: ttl } };
     }
     if (/^https?:/.test(url)) shell.openExternal(url);
     return { action: 'deny' };
@@ -46,7 +48,13 @@ function createMain() {
       });
     }
     if (/^prep_present/.test(f)) k = 'stage'; else { const m = /^prep_mon_(.+)_\d+$/.exec(f); if (m) k = 'mon:' + m[1]; }
-    if (k) { WINS.set(k, w); w.on('closed', () => { if (WINS.get(k) === w) WINS.delete(k); }); }
+    if (k) {
+      if (process.platform === 'darwin') {
+        try { w.setVisibleOnAllWorkspaces(true, { visibleOnFullScreen: true }); } catch (_) {}
+      }
+      WINS.set(k, w);
+      w.on('closed', () => { if (WINS.get(k) === w) WINS.delete(k); });
+    }
   });
   mainWin.on('closed', () => app.quit());   // 메인 창을 닫으면 발표 창까지 모두 종료
 }

@@ -10,7 +10,7 @@
 :root{color-scheme:light dark;--bg:light-dark(#efe9df,#16120f);--panel:light-dark(#fffdf9,#221c18);--line:light-dark(#d9cfc1,#3a312a);--ink:light-dark(#2a1d17,#f1e8dd);--mute:light-dark(#76665a,#b2a497);--red:#c4161c;--redd:light-dark(#a30f15,#e5484d);--soft:light-dark(#f6efe4,#2b231d);--gold:#b8901f}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 "Noto Sans KR","Malgun Gothic","맑은 고딕",system-ui,sans-serif;overflow-x:clip}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 "Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic","맑은 고딕",system-ui,sans-serif;overflow-x:clip}
 button,input,select,textarea{font:inherit;color:inherit}
 button{cursor:pointer;border:1px solid var(--line);background:var(--panel);border-radius:8px;padding:8px 12px;min-height:40px}
 button:hover{border-color:var(--mute)}
@@ -20,7 +20,7 @@ button.pri:hover{background:var(--redd)}
 input,select,textarea{font-size:16px;border:1px solid var(--line);background:var(--panel);border-radius:8px;padding:8px 10px;width:100%}
 textarea{resize:vertical;line-height:1.6}
 label{display:block;font-size:13px;color:var(--mute);margin:10px 0 4px}
-h1,h2,h3{font-family:"배달의민족 도현","BM DoHyeon","Do Hyeon",sans-serif;font-weight:400;margin:0;line-height:1.1}
+h1,h2,h3{font-family:"Apple SD Gothic Neo","배달의민족 도현","BM DoHyeon","Do Hyeon","Noto Sans KR",sans-serif;font-weight:700;margin:0;line-height:1.1}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 <link rel="stylesheet" href="upgrade.css">
@@ -3261,7 +3261,7 @@ function presDialog(){const on=PR.on;
   <div id="msL"></div>
   <div class="tools" style="margin:10px 0 0"><button id="pCdSet">카운트다운 설정${CD.on?' (켜짐)':''}</button>${APP?`<button id="pRemSet">휴대폰 리모컨${REMS.on?' (켜짐)':''}</button>`:''}</div>
   ${on?'<div class="tools"><button id="msRe">모니터 화면 다시 열기</button></div></div>':`<div class="tools"><button id="pGo" class="pri">▶ 발표 시작</button></div>
-  <p class="hint">진행자용 숨김 슬라이드는 발표 화면에 나오지 않고, 발표자 화면에서 순서 구분으로만 보여요. 발표 화면 글꼴은 이 컴퓨터에 설치된 "배달의민족 도현"을 씁니다.</p></div>`}`);
+  <p class="hint">진행자용 숨김 슬라이드는 발표 화면에 나오지 않고, 발표자 화면에서 순서 구분으로만 보여요. 발표 화면 글꼴은 설정에서 고른 글꼴을 씁니다.</p></div>`}`);
   drawMon();if(APP||!on)scanDisplays();
   $('#monL').onchange=on?async e=>{await switchStage(e.target.value);if($('#monL'))drawMon();if($('#msL'))drawMS(presDialog)}:e=>{LS.set('wb.mon',e.target.value);drawMon()};
   pCamQDraw();
@@ -3628,7 +3628,7 @@ function fontCSS(v){
   const q=x=>"'"+String(x).replace(/['"<>;]/g,'')+"'";
   const n=fontLabel(v)||fontLabel(settings.font);
   const s=fontLabel(settings.font);
-  const raw=[...(_FONT_STACK.get(_FK_KEY(n))||[n]),...(_FONT_STACK.get(_FK_KEY(s))||[s]),'배달의민족 도현','BM DoHyeon','Do Hyeon'];
+  const raw=[...(_FONT_STACK.get(_FK_KEY(n))||[n]),...(_FONT_STACK.get(_FK_KEY(s))||[s]),'Apple SD Gothic Neo','Noto Sans KR','맑은 고딕','Malgun Gothic'];
   const seen=new Set(),out=[];
   for(const f of raw){const k=_FK_KEY(f);if(!k||seen.has(k))continue;seen.add(k);out.push(q(f))}
   return out.join(',')+',sans-serif';
@@ -3665,7 +3665,7 @@ document.addEventListener('keydown',e=>{const t=e.target;if(!t||!t.dataset||!t.d
 document.addEventListener('cancel',e=>{if(FP.el||Date.now()-(FP.esc||0)<400){e.preventDefault();fpClose()}},true);
 addEventListener('resize',fpPlace);document.addEventListener('scroll',fpPlace,true);
 setTimeout(fontDL,0);
-const MS_FONT={dohyeon:"'배달의민족 도현','BM DoHyeon','Do Hyeon',sans-serif",gothic:"'맑은 고딕','Malgun Gothic','Noto Sans KR',sans-serif"};
+const MS_FONT={dohyeon:"'Apple SD Gothic Neo','배달의민족 도현','BM DoHyeon','Noto Sans KR',sans-serif",gothic:"'Apple SD Gothic Neo','맑은 고딕','Malgun Gothic','Noto Sans KR',sans-serif"};
 const MS_PRESET={
   team:{name:'찬양팀',lay:'text',bg:'#000000',fg:'#ffffff',nx:'#7fd0ff',ac:'#ffcc33',size:11,nsize:6,align:'center',font:'dohyeon',clock:true,sec:true,cnt:true,next:true,nsec:true,msg:true,black:false},
   pulpit:{name:'강단',lay:'slide',bg:'#111111',fg:'#ffffff',nx:'#c8c8c8',ac:'#ff6a6f',size:7,nsize:5,align:'left',font:'gothic',clock:true,sec:true,cnt:true,next:true,nsec:true,msg:true,black:false},
@@ -3701,7 +3701,7 @@ const MONCSS=`.mon{position:absolute;inset:0;container-type:size;font-variant-nu
 .mcam{background:repeating-conic-gradient(#555 0 25%,#444 0 50%) 0 0/24px 24px!important}.mcam .camph{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font:600 4.5cqh sans-serif;color:#fff;background:#0008;padding:.8cqh 2cqw;border-radius:1cqh;z-index:0;white-space:nowrap}
 .mcam .dsk{position:absolute;inset:0}.mcam .mtw{position:absolute;left:0;right:0;top:0;z-index:4}.mcam .mtop{background:color-mix(in srgb,var(--bg) 65%,transparent)}.mcam.mblk::after{content:'';position:absolute;inset:0;background:#000;z-index:6}.live .mcam{background:transparent!important}.live .mcam .camph{display:none}`;
 const MS_SLCSS=`*{box-sizing:border-box}html,body{margin:0;height:100%;background:#000;overflow:hidden;cursor:none}
-.sl{position:relative;aspect-ratio:16/10;container-type:inline-size;background:#000 center/100% 100% no-repeat;overflow:hidden;font-family:"배달의민족 도현","BM DoHyeon","Do Hyeon",sans-serif}
+.sl{position:relative;aspect-ratio:16/10;container-type:inline-size;background:#000 center/100% 100% no-repeat;overflow:hidden;font-family:"Apple SD Gothic Neo","Noto Sans KR","맑은 고딕",sans-serif}
 .sl .e{position:absolute;display:flex;white-space:pre-wrap;word-break:keep-all}.sl .e img{width:100%;height:100%}.sl video{position:absolute;object-fit:contain;background:#000}.sl video.bgv{inset:0;width:100%;height:100%;object-fit:fill;background:none}.sl.mpblk>*{visibility:hidden}.sl.mpblk{background:#000!important}`;
 function slideText(e){
   if(!e)return '';const s=e.s;
@@ -4070,7 +4070,7 @@ const LOWCSS=`.lw{position:absolute;left:0;right:0;bottom:var(--pb);display:flex
 .lwtp{position:absolute;inset:0;pointer-events:none}.lwtp>.sl{position:absolute;inset:0;width:100%;height:100%;aspect-ratio:auto;border-radius:0;box-shadow:none;background-color:transparent}
 .lw .lwt{font-family:var(--ff);font-weight:var(--fw);font-size:var(--sz);color:var(--fg);text-align:var(--al);line-height:1.3;white-space:pre-wrap;word-break:keep-all;text-shadow:var(--sh)}`;
 const LOWVCSS=`*{box-sizing:border-box}html,body{margin:0;height:100%;overflow:hidden;cursor:none}#st{position:fixed;inset:0;container-type:size}
-.sl{position:relative;aspect-ratio:16/10;container-type:inline-size;background:#000 center/100% 100% no-repeat;overflow:hidden;font-family:"배달의민족 도현","BM DoHyeon","Do Hyeon",sans-serif}
+.sl{position:relative;aspect-ratio:16/10;container-type:inline-size;background:#000 center/100% 100% no-repeat;overflow:hidden;font-family:"Apple SD Gothic Neo","Noto Sans KR","맑은 고딕",sans-serif}
 .sl .e{position:absolute;display:flex;white-space:pre-wrap;word-break:keep-all}.sl .e img{width:100%;height:100%}.sl i{display:none}.sl video{position:absolute;object-fit:contain;background:#000}.sl video.bgv{inset:0;width:100%;height:100%;object-fit:fill;background:none}`+LOWCSS;
 function hexA(h,a){const n=parseInt(String(h).slice(1),16);return `rgba(${n>>16&255},${n>>8&255},${n&255},${(a/100).toFixed(2)})`}
 function lowerHTML(d,e,black){
