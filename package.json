@@ -90,7 +90,9 @@
       "artifactName": "WorshipPrep_Mac_${arch}_${version}.${ext}"
     },
     "dmg": {
-      "title": "예배 도우미 ${version}"
+      "title": "예배 도우미 ${version}",
+      "backgroundColor": "#161820",
+      "background": null
     }
   },
   "devDependencies": {
