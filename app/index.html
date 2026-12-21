@@ -873,7 +873,7 @@ function applyLook(it,S){const L=it.look;const isTpl=!!lyTplFor(it);const B0=L.p
           if(L.ls){const k=+L.ls/100;if(e.lsp)e.lsp=Math.round(e.lsp*k*10)/10;else e.ls=Math.round((e.ls||1)*k*100)/100}
           if(L.dx)e.x+=+L.dx;if(L.dy)e.y+=+L.dy;
         }else if(e.role==='title'){
-          if(L.tpt)e.size=+L.tpt;if(L.tcolor)e.color=hx(L.tcolor);if(L.tdy)e.y+=+L.tdy;
+          if(L.tpt)e.size=+L.tpt;if(L.tfw){e.fw=+L.tfw;e.b=+L.tfw>=600}if(L.tcolor)e.color=hx(L.tcolor);if(L.tdy)e.y+=+L.tdy;
         }else if(e.role==='decor'){
           if(L.dtxt)e.text=L.dtxt;
         }
@@ -901,10 +901,12 @@ function textLookHTML(it){const L=it.look||{};const own=hasLook(it);const fwCur=
   ${(()=>{const TM=lyTplFor(it);if(!TM)return '';
     const tEl=(TM.model.els||[]).find(e=>e.k==='t'&&/\[TITLE\]/.test(e.text||''));
     const dEl=(TM.model.els||[]).find(e=>e.k==='t'&&!/\[(BODY|TITLE|COPY)\]/.test(e.text||''));
+    const tfwCur=L.tfw?String(L.tfw):'';
     return `<div style="margin-top:10px;padding-top:10px;border-top:1px solid var(--line)">
       <p class="hint" style="margin:0 0 6px"><b>템플릿 제목 · 고정 문구 수정</b> (비우면 템플릿 원래 모양)</p>
       <div class="row">
         <div><label for="lk_tpt">제목 크기 (pt)</label><input id="lk_tpt" data-lk="tpt" type="number" min="8" max="90" step="1" value="${esc(L.tpt??'')}" placeholder="${tEl?Math.round(tEl.size):20}"></div>
+        <div><label for="lk_tfw">제목 굵기</label><select id="lk_tfw" data-lk="tfw"><option value=""${!tfwCur?' selected':''}>기본</option><option value="300"${tfwCur==='300'?' selected':''}>가늘게 (300)</option><option value="400"${tfwCur==='400'?' selected':''}>보통 (400)</option><option value="500"${tfwCur==='500'?' selected':''}>중간 (500)</option><option value="700"${tfwCur==='700'?' selected':''}>굵게 (700)</option><option value="900"${tfwCur==='900'?' selected':''}>아주 굵게 (900)</option></select></div>
         <div><label for="lk_tcolor">제목 색</label><input id="lk_tcolor" data-lk="tcolor" type="color" value="${esc(L.tcolor||(tEl&&tEl.color?'#'+tEl.color:'#f6e0b5'))}"></div>
         <div><label for="lk_tdy">제목 위아래 옮기기 <output id="o_lktdy">${(+(L.tdy||0)).toFixed(1)}</output></label><input id="lk_tdy" data-lk="tdy" type="range" min="-3" max="3" step=".1" value="${L.tdy||0}"></div>
         ${dEl?`<div><label for="lk_dtxt">상단 고정 문구</label><input id="lk_dtxt" data-lk="dtxt" type="text" value="${esc(L.dtxt??'')}" placeholder="${esc(dEl.text)}"></div>`:''}
@@ -914,6 +916,7 @@ function textLookHTML(it){const L=it.look||{};const own=hasLook(it);const fwCur=
         ${dEl?`<label class="chk" style="margin:0"><input type="checkbox" data-lk="dhide"${L.dhide?' checked':''}>상단 고정 문구 숨기기</label>`:''}
       </div></div>`})()}
   ${it.type==='notice'&&!it.own?'<p class="hint">글자 모양을 바꾸면 원본 PPT 그림 대신 글자로 새로 만들어요.</p>':''}
+  <p id="lk_fwnote" class="hint" style="margin:6px 0 0;color:#eab308;${_fwNoteOf(it)?'':'display:none'}">${esc(_fwNoteOf(it))}</p>
   <div class="tools"><button data-a="lkdef"${own?'':' disabled'}>기본 모양으로</button><button data-a="lkall">이 모양을 다른 ${esc(typeName(it))}에도 적용</button></div></fieldset>`}
 /* 자동 줄바꿈을 미리 정해서 넣기: 화면·PPT·PowerPoint 버전과 상관없이 같은 자리에서 줄이 바뀌게 (어절 단위) */
 let MCTX=null;
@@ -990,7 +993,9 @@ function slideHTML(s,n){
       const lh=e.lsp?pc(e.lsp):String((e.ls||1)*(e.pb?1.25:1.2));
       const lead=!e.lsp&&e.ls&&e.ls!==1?(e.ls-1)*(e.pb?.625:.6):0;
       const body=e.text.split('\n').map((l,i)=>`<div style="${i&&e.pb?`margin-top:${pc(e.pb)};`:''}${lead?`position:relative;top:${lead}em;`:''}min-height:${e.lsp?pc(e.lsp):(e.pb?'1.25em':'1.2em')}">${esc(l)}</div>`).join('');
-      h+=`<div class="e" style="${pos}${pad}${e.font?`font-family:${fontCSS(e.font).replace(/"/g,"'")};`:''}font-weight:${e.fw?e.fw:(e.b?700:400)};font-synthesis:weight;${e.sh?'text-shadow:0 0 .5cqw #000,0 .15cqw .6cqw #000;':''}font-size:${pc(e.size)};color:#${e.color};justify-content:${ai};align-items:${vi};text-align:${e.align};line-height:${lh};flex-direction:column;${e.valign==='middle'?'justify-content:center;':e.valign==='bottom'?'justify-content:flex-end;':'justify-content:flex-start;'}align-items:stretch">${body}</div>`;
+      const _efw=e.fw?e.fw:(e.b?700:400);
+      const _eff=(e.font||e.fw)?`font-family:${fontCSS(e.font||settings.font,_efw).replace(/"/g,"'")};`:'';
+      h+=`<div class="e" style="${pos}${pad}${_eff}font-weight:${_efw};font-synthesis:weight;${e.sh?'text-shadow:0 0 .5cqw #000,0 .15cqw .6cqw #000;':''}font-size:${pc(e.size)};color:#${e.color};justify-content:${ai};align-items:${vi};text-align:${e.align};line-height:${lh};flex-direction:column;${e.valign==='middle'?'justify-content:center;':e.valign==='bottom'?'justify-content:flex-end;':'justify-content:flex-start;'}align-items:stretch">${body}</div>`;
     }
   }
   return h+'</div>';
@@ -1173,7 +1178,7 @@ function lyTplEdit(back){
     <div class="tools" style="align-items:center;flex-wrap:wrap"><button data-a="lyadd" class="pri">템플릿 추가 (.pptx)</button>
       <label style="display:inline-flex;align-items:center;gap:6px;margin:0 0 0 8px;font-size:13px">비율 <select id="lyRatio" style="width:auto;min-height:32px;padding:4px 8px"><option value="16:10"${(settings.tplRatio||'16:10')==='16:10'?' selected':''}>16:10 (기본)</option><option value="16:9"${settings.tplRatio==='16:9'?' selected':''}>16:9 (와이드)</option></select></label>
       <select id="lySeedCat" style="width:auto;min-height:32px;padding:4px 8px;font-size:13px">${(()=>{
-        const fallback=[['주일 · 순서·예배 테마','주일 · 순서·예배 테마 (17종)'],['절기 · 신년 예배','절기 · 신년 예배 (10종)'],['절기 · 사순절·고난주간','절기 · 사순절·고난주간 (5종)'],['절기 · 종려주일','절기 · 종려주일 (4종)'],['절기 · 부활절','절기 · 부활절 (8종)'],['절기 · 성령강림절','절기 · 성령강림절 (6종)'],['절기 · 가정의 달','절기 · 가정의 달 (7종)'],['절기 · 추수·맥추감사','절기 · 추수·맥추감사 (7종)'],['절기 · 대강절·강림절','절기 · 대강절·강림절 (3종)'],['절기 · 성탄 전야','절기 · 성탄 전야 (12종)'],['절기 · 성탄절','절기 · 성탄절 (11종)'],['절기 · 송구영신','절기 · 송구영신 (11종)'],['예배 · 기도회·새벽예배','예배 · 기도회·새벽예배 (8종)'],['예배 · 청년·찬양집회','예배 · 청년·찬양집회 (7종)'],['예배 · 세례·성찬식','예배 · 세례·성찬식 (7종)'],['예배 · 추도·장례예배','예배 · 추도·장례예배 (8종)'],['하단 자막 가사 (성가대·특송)','하단 자막 가사 (성가대·특송) (16종)'],['전체','전체 147종 모두']];
+        const fallback=[['신규 · 일러스트 예배 배경','신규 · 일러스트 예배 배경 (25종)'],['주일 · 순서·예배 테마','주일 · 순서·예배 테마 (17종)'],['절기 · 신년 예배','절기 · 신년 예배 (10종)'],['절기 · 사순절·고난주간','절기 · 사순절·고난주간 (5종)'],['절기 · 종려주일','절기 · 종려주일 (4종)'],['절기 · 부활절','절기 · 부활절 (8종)'],['절기 · 성령강림절','절기 · 성령강림절 (6종)'],['절기 · 가정의 달','절기 · 가정의 달 (7종)'],['절기 · 추수·맥추감사','절기 · 추수·맥추감사 (7종)'],['절기 · 대강절·강림절','절기 · 대강절·강림절 (3종)'],['절기 · 성탄 전야','절기 · 성탄 전야 (12종)'],['절기 · 성탄절','절기 · 성탄절 (11종)'],['절기 · 송구영신','절기 · 송구영신 (11종)'],['예배 · 기도회·새벽예배','예배 · 기도회·새벽예배 (8종)'],['예배 · 청년·찬양집회','예배 · 청년·찬양집회 (7종)'],['예배 · 세례·성찬식','예배 · 세례·성찬식 (7종)'],['예배 · 추도·장례예배','예배 · 추도·장례예배 (8종)'],['하단 자막 가사 (성가대·특송)','하단 자막 가사 (성가대·특송) (26종)'],['전체','전체 182종 모두']];
         const opts=window._LY_CATS||fallback;
         const rawCat=settings.tplCat||'주일 · 순서·예배 테마';
         const selCat=opts.some(([v])=>v===rawCat)?rawCat:opts[0][0];
@@ -1277,13 +1282,13 @@ function btEdit(back){
   const curCat=window._btCat||'전체';
   dlg('성구 화면 디자인',`<div class="msed"><div class="msf">
     <p class="hint" style="margin:0 0 6px">성경봉독·추가 성구 슬라이드에 모두 적용돼요. 아래에서 직접 꾸미거나 내장 성구 템플릿 95종을 골라 쓸 수 있어요.</p>
-    <div class="row2"><div><label for="bt_mode">만드는 방식</label><select id="bt_mode" data-b="mode"><option value="design"${d.mode!=='pptx'?' selected':''}>기본 디자인 (아래에서 꾸미기)</option><option value="pptx"${d.mode==='pptx'?' selected':''}>PPT 템플릿 (.pptx · 내장 64종)</option></select></div>
-    ${d.mode!=='pptx'?`<div style="display:flex;align-items:flex-end"><button data-a="btopen" class="pri" style="width:100%">✨ 내장 성구 템플릿 64종 보기</button></div>`:''}</div>
+    <div class="row2"><div><label for="bt_mode">만드는 방식</label><select id="bt_mode" data-b="mode"><option value="design"${d.mode!=='pptx'?' selected':''}>기본 디자인 (아래에서 꾸미기)</option><option value="pptx"${d.mode==='pptx'?' selected':''}>PPT 템플릿 (.pptx · 내장 74종)</option></select></div>
+    ${d.mode!=='pptx'?`<div style="display:flex;align-items:flex-end"><button data-a="btopen" class="pri" style="width:100%">✨ 내장 성구 템플릿 74종 보기</button></div>`:''}</div>
     ${d.mode==='pptx'?`<div class="bttbox">
-      <p class="hint" id="btSummaryHint" style="margin:0 0 6px"><b>내장 성구 템플릿 64종</b> (주일 기본 · 절기별 · 예배별 · 하단 자막 DSK용) — 목록에서 <b>↓ / ↑ 방향키</b>로 하나씩 미리보며 바로 적용할 수 있어요.</p>
+      <p class="hint" id="btSummaryHint" style="margin:0 0 6px"><b>내장 성구 템플릿 74종</b> (주일 기본 · 절기별 · 예배별 · 일러스트 신규 · 하단 자막 DSK용) — 목록에서 <b>↓ / ↑ 방향키</b>로 하나씩 미리보며 바로 적용할 수 있어요.</p>
       <div class="row2">
         <div><label for="bt_ratio">화면 비율</label><select id="bt_ratio"><option value="16:10"${curRatio!=='16:9'?' selected':''}>16:10 (기본)</option><option value="16:9"${curRatio==='16:9'?' selected':''}>16:9 (와이드)</option></select></div>
-        <div><label for="bt_cat">분류</label><select id="bt_cat"><option value="전체"${curCat==='전체'?' selected':''}>전체 (64종)</option><option value="주일 · 기본 성구"${curCat==='주일 · 기본 성구'?' selected':''}>주일 · 기본 성구 (10종)</option><option value="절기별 성구"${curCat==='절기별 성구'?' selected':''}>절기별 성구 (26종)</option><option value="예배별 성구"${curCat==='예배별 성구'?' selected':''}>예배별 성구 (12종)</option><option value="하단 자막"${curCat==='하단 자막'?' selected':''}>하단 자막 · DSK (16종)</option></select></div>
+        <div><label for="bt_cat">분류</label><select id="bt_cat"><option value="전체"${curCat==='전체'?' selected':''}>전체 (74종)</option><option value="주일 · 기본 성구"${curCat==='주일 · 기본 성구'?' selected':''}>주일 · 기본 성구 (10종)</option><option value="절기별 성구"${curCat==='절기별 성구'?' selected':''}>절기별 성구 (26종)</option><option value="예배별 성구"${curCat==='예배별 성구'?' selected':''}>예배별 성구 (12종)</option><option value="일러스트 성구 (신규)"${curCat==='일러스트 성구 (신규)'?' selected':''}>일러스트 성구 (신규) (10종)</option><option value="하단 자막"${curCat==='하단 자막'?' selected':''}>하단 자막 · DSK (16종)</option></select></div>
       </div>
       <div style="margin-top:6px"><label for="bt_builtin">내장 성구 템플릿 선택</label><select id="bt_builtin" size="6" style="width:100%;height:auto;padding:4px"><option value="">내장 템플릿 목록 불러오는 중…</option></select></div>
       <div class="tools" style="align-items:center;margin-top:8px"><b id="btCurName">${BTT?'📄 '+esc(BTT.name):'아직 고른 템플릿이 없어요'}</b><button data-a="bttpick">${BTT?'직접 만든 .pptx 고르기':'직접 .pptx 고르기'}</button><button data-a="bttdel" id="btDelBtn" class="del" style="${BTT?'':'display:none'}">템플릿 지우기</button></div>
@@ -1588,10 +1593,10 @@ let tmr;const LYPOS={el:null,p:null};
 document.addEventListener('selectionchange',()=>{const a=document.activeElement;if(a&&a.id==='f_src'){LYPOS.el=a;LYPOS.p=a.selectionStart}});
 $('#edit').addEventListener('input',e=>{
   if(e.target.dataset&&e.target.dataset.lk){const it=cur();if(!it)return;const k=e.target.dataset.lk,t=e.target;it.look=it.look||{};
-    const v=t.type==='checkbox'?t.checked:t.value;if(k==='fw'){delete it.look.b;if(v==='')delete it.look.fw;else it.look.fw=+v}else if(v===''||v===false||((k==='dx'||k==='dy'||k==='tdy')&&+v===0)||(k==='scale'||k==='ls')&&+v===100)delete it.look[k];else if(k==='pt'&&+v===lookBaseOf({...it,look:undefined}))delete it.look[k];else it.look[k]=t.type==='number'||t.type==='range'?+v:v;if(k==='pt')delete it.look.scale;
+    const v=t.type==='checkbox'?t.checked:t.value;if(k==='fw'){delete it.look.b;if(v==='')delete it.look.fw;else it.look.fw=+v}else if(k==='tfw'){if(v==='')delete it.look.tfw;else it.look.tfw=+v}else if(v===''||v===false||((k==='dx'||k==='dy'||k==='tdy')&&+v===0)||(k==='scale'||k==='ls')&&+v===100)delete it.look[k];else if(k==='pt'&&+v===lookBaseOf({...it,look:undefined}))delete it.look[k];else it.look[k]=t.type==='number'||t.type==='range'?+v:v;if(k==='pt')delete it.look.scale;
     if(!Object.keys(it.look).length)delete it.look;
     if(k==='dx'||k==='dy'||k==='tdy'){const o=$('#o_lk'+k);if(o)o.textContent=(+v).toFixed(1)}
-    const fs=t.closest('fieldset');if(fs){const own=hasLook(it);fs.classList.toggle('own',own);fs.querySelector('legend').textContent='글자 모양'+(own?' — 이 순서만 따로 정함':' — 기본');const db=fs.querySelector('[data-a=lkdef]');if(db)db.disabled=!own}
+    const fs=t.closest('fieldset');if(fs){const own=hasLook(it);fs.classList.toggle('own',own);fs.querySelector('legend').textContent='글자 모양'+(own?' — 이 순서만 따로 정함':' — 기본');const db=fs.querySelector('[data-a=lkdef]');if(db)db.disabled=!own;const fn=$('#lk_fwnote');if(fn){const msg=_fwNoteOf(it);fn.textContent=msg;fn.style.display=msg?'':'none'}}
     clearTimeout(tmr);tmr=setTimeout(()=>{save();refreshPreview();if(PR.on)presSyncSoon()},150);return}
   if(e.target.dataset&&e.target.dataset.mon){const it=cur();if(!it)return;const id=e.target.dataset.mon,v=e.target.value;it.mon=it.mon||{};if(v)it.mon[id]=v;else delete it.mon[id];if(!Object.keys(it.mon).length)delete it.mon;save();if(PR.on)drawMonitors();return}
   if(e.target.dataset&&e.target.dataset.pl){const it=cur();if(!it)return;const k=e.target.dataset.pl,t=e.target;it.look=it.look||{};
@@ -3476,12 +3481,13 @@ if(APP)scanDisplays();
 /* ---------- 모니터 화면 (찬양팀·강단 모니터: 발표 화면과 다른 모양, 모니터마다 디자인 따로) ---------- */
 const FONT_ALIASES=[
   ['배달의민족 도현',['BM DoHyeon','BMDOHYEON','Do Hyeon','배달의민족 도현'],'배달의민족 도현'],
-  ['배달의민족 주아',['BM JUA','BMJUA','Jua','배달의민족 주아'],'배달의민족 주아'],
+  ['배달의민족 주아',['BM JUA','BM JUA_TTF','BMJUA','Jua','배달의민족 주아'],'배달의민족 주아'],
   ['배달의민족 한나체 Pro',['BM HANNA Pro','BMHANNAPro','배달의민족 한나체 Pro'],'배달의민족 한나체 Pro'],
   ['배달의민족 한나는열한살',['BM HANNA 11yrs old','BMHANNA_11yrs','배달의민족 한나는열한살'],'배달의민족 한나는열한살'],
   ['배달의민족 한나체 Air',['BM HANNA Air','BMHANNAAir','배달의민족 한나체 Air'],'배달의민족 한나체 Air'],
-  ['배달의민족 을지로체',['BM EULJIRO','BMEULJIRO','배달의민족 을지로체'],'배달의민족 을지로체'],
-  ['배달의민족 을지로 10년후체',['BM EULJIRO 10yearslater','배달의민족 을지로 10년후체'],'배달의민족 을지로 10년후체'],
+  ['배달의민족 을지로체',['BM EULJIRO','BM EULJIRO TTF','BMEULJIRO','배달의민족 을지로체'],'배달의민족 을지로체'],
+  ['배달의민족 을지로 10년후체',['BM EULJIRO 10yearslater','BM Euljiro 10 years later','배달의민족 을지로 10년후체'],'배달의민족 을지로 10년후체'],
+  ['배달의민족 을지로 오래오래체',['BM Euljiro oraeorae','배달의민족 을지로 오래오래체'],'BM Euljiro oraeorae'],
   ['배달의민족 연성',['BM YEONSUNG','BMYEONSUNG','Yeon Sung','배달의민족 연성'],'배달의민족 연성'],
   ['배달의민족 기랑해랑',['BM KIRANGHAERANG','배달의민족 기랑해랑'],'배달의민족 기랑해랑'],
   ['맑은 고딕',['Malgun Gothic','맑은 고딕'],'맑은 고딕'],
@@ -3537,17 +3543,17 @@ const FONT_ALIASES=[
   ['함초롬바탕',['HCR Batang','HCR Batang LVT','함초롬바탕'],'HCR Batang'],
   ['한컴 고딕',['Hancom Gothic','한컴 고딕'],'Hancom Gothic'],
   ['한컴 말랑말랑',['Hancom MalangMalang','한컴 말랑말랑'],'Hancom MalangMalang'],
-  ['HY헤드라인M',['HYHeadlineM','HY헤드라인M'],'HY헤드라인M'],
+  ['HY헤드라인M',['HYHeadLine','HYHeadlineM','HY헤드라인M'],'HY헤드라인M'],
   ['HY견고딕',['HYGothic-Extra','HY견고딕'],'HY견고딕'],
-  ['HY중고딕',['HYGothic-Medium','HY중고딕'],'HY중고딕'],
+  ['HY중고딕',['HYGothic','HYGothic-Medium','HY중고딕'],'HY중고딕'],
   ['HY견명조',['HYMyeongJo-Extra','HY견명조'],'HY견명조'],
-  ['HY신명조',['HYSinMyeongJo-Medium','HY신명조'],'HY신명조'],
-  ['HY궁서B',['HYGungSo-Bold','HY궁서B'],'HY궁서B'],
-  ['HY그래픽M',['HYGraphic-Medium','HY그래픽M'],'HY그래픽M'],
-  ['HY엽서M',['HYPost-Medium','HY엽서M'],'HY엽서M'],
+  ['HY신명조',['HYSinMyeongJo','HYSinMyeongJo-Medium','HY신명조'],'HY신명조'],
+  ['HY궁서B',['HYGungSo','HYGungSo-Bold','HY궁서B'],'HY궁서B'],
+  ['HY그래픽M',['HYGraphic','HYGraphic-Medium','HY그래픽M'],'HY그래픽M'],
+  ['HY엽서M',['HYPost','HYPost-Medium','HY엽서M'],'HY엽서M'],
   ['HY엽서L',['HYPost-Light','HY엽서L'],'HY엽서L'],
-  ['HY얕은샘물M',['HYShortSamul-Medium','HY얕은샘물M'],'HY얕은샘물M'],
-  ['HY목각파임B',['HYPMokGak-Bold','HY목각파임B'],'HY목각파임B'],
+  ['HY얕은샘물M',['HYShortSamul','HYShortSamul-Medium','HY얕은샘물M'],'HY얕은샘물M'],
+  ['HY목각파임B',['HYPMokGak','HYPMokGak-Bold','HY목각파임B'],'HY목각파임B'],
   ['서울남산체',['SeoulNamsan','Seoul Namsan','서울남산체'],'서울남산체'],
   ['서울한강체',['SeoulHangang','Seoul Hangang','서울한강체'],'서울한강체'],
   ['애플 산돌고딕 Neo',['Apple SD Gothic Neo','애플 산돌고딕 Neo'],'Apple SD Gothic Neo'],
@@ -3627,11 +3633,46 @@ async function loadFonts(){
     if(!fam.length){toast('글꼴을 찾지 못했어요.');return 0}LS.set('wb.fonts',fam);fontDL();if(FP.el)fpDraw();toast(`설치된 글꼴 ${fam.length}개를 자주 쓰는 한글 글꼴 순으로 정리해 불러왔어요.`);return fam.length}
   catch(e){toast('글꼴 목록을 읽지 못했어요. 글꼴 이름을 직접 적어 주세요.');return 0}}
 const fontNm=v=>fontLabel(v);
-function fontCSS(v){
+const _FONT_WEIGHT_FAM={
+  '맑은 고딕':{300:['Malgun Gothic Semilight','맑은 고딕 Semilight']},
+  '지마켓 산스':{300:['Gmarket Sans Light','Gmarket Sans TTF Light'],400:['Gmarket Sans Light','Gmarket Sans TTF Light'],500:['Gmarket Sans Medium','Gmarket Sans TTF Medium'],700:['Gmarket Sans Bold','Gmarket Sans TTF Bold'],900:['Gmarket Sans Bold','Gmarket Sans TTF Bold']},
+  '에스코어 드림':{300:['S-Core Dream 3 Light','S-Core Dream 2 ExtraLight'],400:['S-Core Dream 4 Regular'],500:['S-Core Dream 5 Medium'],700:['S-Core Dream 6 Bold','S-Core Dream 7 ExtraBold'],900:['S-Core Dream 8 Heavy','S-Core Dream 9 Black']},
+  '코펍돋움체':{300:['KoPubWorldDotum Light','KoPubDotum Light'],400:['KoPubWorldDotum Light','KoPubDotum Light'],500:['KoPubWorldDotum Medium','KoPubDotum Medium'],700:['KoPubWorldDotum Bold','KoPubDotum Bold'],900:['KoPubWorldDotum Bold','KoPubDotum Bold']},
+  '코펍바탕체':{300:['KoPubWorldBatang Light','KoPubBatang Light'],400:['KoPubWorldBatang Light','KoPubBatang Light'],500:['KoPubWorldBatang Medium','KoPubBatang Medium'],700:['KoPubWorldBatang Bold','KoPubBatang Bold'],900:['KoPubWorldBatang Bold','KoPubBatang Bold']},
+  '나눔스퀘어':{300:['NanumSquare Light','NanumSquare_ac Light'],400:['NanumSquare Regular','NanumSquare_ac Regular'],700:['NanumSquare Bold','NanumSquare_ac Bold'],900:['NanumSquare ExtraBold','NanumSquare_ac ExtraBold']},
+  '나눔바른고딕':{300:['NanumBarunGothic Light','NanumBarunGothic UltraLight'],700:['NanumBarunGothic Bold'],900:['NanumBarunGothic Bold']},
+  '나눔고딕':{300:['NanumGothic Light'],700:['NanumGothic Bold'],900:['NanumGothic ExtraBold']},
+  '나눔스퀘어라운드':{300:['NanumSquareRound Light'],400:['NanumSquareRound Regular'],700:['NanumSquareRound Bold'],900:['NanumSquareRound ExtraBold']}
+};
+const _FW_INK_CACHE=new Map();
+function _fwInk(fontName,w){
+  const key=fontName+'|'+w;if(_FW_INK_CACHE.has(key))return _FW_INK_CACHE.get(key);
+  try{
+    const c=document.createElement('canvas');c.width=200;c.height=54;const ctx=c.getContext('2d');
+    ctx.fillStyle='#fff';ctx.font=`${w} 32px ${fontCSS(fontName,w)}`;ctx.fillText('주님 말씀',4,40);
+    const d=ctx.getImageData(0,0,200,54).data;let ink=0;for(let i=3;i<d.length;i+=4)if(d[i]>60)ink++;
+    _FW_INK_CACHE.set(key,ink);return ink;
+  }catch(_){return 0}
+}
+function _fwNoteOf(it){
+  const L=it&&it.look;if(!L)return '';
+  const fws=[L.fw,L.tfw].filter(Boolean).map(Number);if(!fws.length)return '';
+  const TM=lyTplFor(it);
+  const tEl=TM&&(TM.model.els||[]).find(e=>e.k==='t'&&/\[(BODY|TITLE)\]/.test(e.text||''));
+  const fn=fontLabel(L.font||(tEl&&tEl.font)||settings.font)||'기본 글꼴';
+  const i3=_fwInk(fn,300),i4=_fwInk(fn,400),i5=_fwInk(fn,500),i7=_fwInk(fn,700);
+  if(!i4)return '';
+  if(fws.includes(300)&&Math.abs(i3-i4)/i4<0.015)return `ℹ '${fn}' 글꼴은 얇은(300) 글꼴 파일이 없어 보통(400)과 같게 보여요. (단계별 굵기 지원: 애플 산돌고딕 Neo · 프리텐다드 · 본고딕 등)`;
+  if(fws.includes(500)&&Math.abs(i5-i4)/i4<0.015)return `ℹ '${fn}' 글꼴은 중간(500) 굵기가 없어 보통(400)과 같게 보여요. (애플 산돌고딕 Neo · 프리텐다드 · 본고딕은 5단계 모두 지원)`;
+  if(fws.includes(400)&&Math.abs(i7-i4)/i4<0.015)return `ℹ '${fn}' 글꼴은 단일 굵기 전용이라 굵기 변경이 적용되지 않아요.`;
+  return '';
+}
+function fontCSS(v,fw){
   const q=x=>"'"+String(x).replace(/['"<>;]/g,'')+"'";
   const n=fontLabel(v)||fontLabel(settings.font);
   const s=fontLabel(settings.font);
-  const raw=[...(_FONT_STACK.get(_FK_KEY(n))||[n]),...(_FONT_STACK.get(_FK_KEY(s))||[s]),'Apple SD Gothic Neo','Noto Sans KR','맑은 고딕','Malgun Gothic'];
+  const wf=(fw&&_FONT_WEIGHT_FAM[n]&&_FONT_WEIGHT_FAM[n][+fw])||[];
+  const raw=[...wf,...(_FONT_STACK.get(_FK_KEY(n))||[n]),...(_FONT_STACK.get(_FK_KEY(s))||[s]),'Apple SD Gothic Neo','Noto Sans KR','맑은 고딕','Malgun Gothic'];
   const seen=new Set(),out=[];
   for(const f of raw){const k=_FK_KEY(f);if(!k||seen.has(k))continue;seen.add(k);out.push(q(f))}
   return out.join(',')+',sans-serif';
