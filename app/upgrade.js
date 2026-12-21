@@ -9,22 +9,20 @@
 
   const LS_OV_TPL = 'wp_ov_tpl_v1';
   const BUILTIN_OVERLAYS = [
-    ['01_보더_로열블루글로우', '01. 보더 · 로열 블루 글로우'],
-    ['02_보더_샴페인골드이중선', '02. 보더 · 샴페인 골드 이중선'],
-    ['03_보더_퓨어화이트미니멀', '03. 보더 · 퓨어 화이트 라운드'],
-    ['04_보더_네온퍼플시안', '04. 보더 · 네온 퍼플·시안 상하바'],
-    ['05_보더_코너브래킷골드', '05. 보더 · 골드 코너 브래킷'],
-    ['06_보케_웜골드빛망울', '06. 보케 · 웜 골드 빛망울'],
-    ['07_보케_아이스블루드림', '07. 보케 · 아이스 블루 드림'],
-    ['08_보케_로즈핑크은혜', '08. 보케 · 로즈 핑크 은혜'],
-    ['09_보케_에메랄드힐링', '09. 보케 · 에메랄드 힐링'],
-    ['10_보케_성탄별빛스파클', '10. 보케 · 성탄 별빛 스파클'],
-    ['11_복합_블루보더+보케', '11. 복합 · 블루 보더 + 보케'],
-    ['12_복합_골드보더+웜보케', '12. 복합 · 골드 보더 + 웜 보케'],
-    ['13_복합_코너골드+스파클', '13. 복합 · 골드 코너 + 별빛'],
-    ['14_복합_퍼플상하바+보케', '14. 복합 · 퍼플·시안 바 + 보케'],
-    ['15_복합_화이트프레임+실버보케', '15. 복합 · 화이트 프레임 + 실버 보케']
+    ['01_프레임_샴페인골드이중선', '01. 프레임 · 샴페인 골드 이중선'],
+    ['02_프레임_아이보리미니멀라인', '02. 프레임 · 아이보리 미니멀 라운드'],
+    ['03_프레임_코너골드브래킷', '03. 프레임 · 모서리 골드 브래킷'],
+    ['04_프레임_아르데코골드코너', '04. 프레임 · 아르데코 골드 코너'],
+    ['05_프레임_클래식아치골드', '05. 프레임 · 클래식 성전 아치선'],
+    ['06_절기_성탄전야별빛프레임', '06. 절기 · 성탄 별빛 프레임'],
+    ['07_절기_에메랄드골드이중선', '07. 절기 · 에메랄드 골드 이중선'],
+    ['08_절기_버건디골드성찬라인', '08. 절기 · 버건디 골드 성찬선'],
+    ['09_절기_새벽선라이즈상하선', '09. 절기 · 새벽 골드 상하 라인'],
+    ['10_절기_딥네이비실버라인', '10. 절기 · 딥네이비 실버 라인'],
+    ['11_가독성_시네마틱비네트', '11. 가독성 · 시네마틱 소프트 비네트'],
+    ['12_방송_하단자막가독성음영', '12. 방송 · 하단 자막 가독성 그라데이션']
   ];
+  const _VALID_OV_IDS = new Set(BUILTIN_OVERLAYS.map(x => x[0]));
   const savedOvTpl = (() => {
     try { const o = JSON.parse(localStorage.getItem(LS_OV_TPL) || 'null'); if (o && typeof o === 'object') return o; } catch (_) {}
     return {};
@@ -43,7 +41,7 @@
   const fx = {
     borderOn: false, borderOp: 0.55,
     bokehOn: false, bokehOp: 0.45,
-    ovTpl: typeof savedOvTpl.id === 'string' ? savedOvTpl.id : '',
+    ovTpl: (typeof savedOvTpl.id === 'string' && _VALID_OV_IDS.has(savedOvTpl.id)) ? savedOvTpl.id : '',
     ovOp: typeof savedOvTpl.op === 'number' ? savedOvTpl.op : 0.9,
     ovRatio: typeof savedOvTpl.ratio === 'string' ? savedOvTpl.ratio : 'auto',
     overlay: { on: false, title: '', sermon: '', preacher: '' },
@@ -771,7 +769,7 @@ rSub.textContent='다음: '+(d.nextItem||'-');rTxt.textContent=d.nextText||(d.ne
           <input type="range" id="wpBokOp" min="0.1" max="1" step="0.05" value="${fx.bokehOp}">
         </div>
         <div class="wp-row" style="margin-top:8px;align-items:center;flex-wrap:wrap">
-          <label>오버레이 템플릿 (15종)
+          <label>오버레이 템플릿 (${BUILTIN_OVERLAYS.length}종)
             <select class="wp-select" id="wpOvTplSel" style="min-width:210px">
               <option value="">사용 안 함</option>
               ${BUILTIN_OVERLAYS.map(([id, lbl]) => `<option value="${esc(id)}"${fx.ovTpl === id ? ' selected' : ''}>${esc(lbl)}</option>`).join('')}

@@ -1173,7 +1173,7 @@ function lyTplEdit(back){
     <div class="tools" style="align-items:center;flex-wrap:wrap"><button data-a="lyadd" class="pri">템플릿 추가 (.pptx)</button>
       <label style="display:inline-flex;align-items:center;gap:6px;margin:0 0 0 8px;font-size:13px">비율 <select id="lyRatio" style="width:auto;min-height:32px;padding:4px 8px"><option value="16:10"${(settings.tplRatio||'16:10')==='16:10'?' selected':''}>16:10 (기본)</option><option value="16:9"${settings.tplRatio==='16:9'?' selected':''}>16:9 (와이드)</option></select></label>
       <select id="lySeedCat" style="width:auto;min-height:32px;padding:4px 8px;font-size:13px">${(()=>{
-        const fallback=[['주일 · 순서·예배 테마','주일 · 순서·예배 테마 (37종)'],['절기 · 신년 예배','절기 · 신년 예배 (36종)'],['절기 · 사순절·고난주간','절기 · 사순절·고난주간 (17종)'],['절기 · 종려주일','절기 · 종려주일 (15종)'],['절기 · 부활절','절기 · 부활절 (30종)'],['절기 · 성령강림절','절기 · 성령강림절 (21종)'],['절기 · 가정의 달','절기 · 가정의 달 (25종)'],['절기 · 추수·맥추감사','절기 · 추수·맥추감사 (25종)'],['절기 · 대강절·강림절','절기 · 대강절·강림절 (9종)'],['절기 · 성탄 전야','절기 · 성탄 전야 (38종)'],['절기 · 성탄절','절기 · 성탄절 (37종)'],['절기 · 송구영신','절기 · 송구영신 (37종)'],['예배 · 기도회·새벽예배','예배 · 기도회·새벽예배 (30종)'],['예배 · 청년·찬양집회','예배 · 청년·찬양집회 (26종)'],['예배 · 세례·성찬식','예배 · 세례·성찬식 (26종)'],['예배 · 추도·장례예배','예배 · 추도·장례예배 (30종)'],['전체','전체 439종 모두']];
+        const fallback=[['주일 · 순서·예배 테마','주일 · 순서·예배 테마 (17종)'],['절기 · 신년 예배','절기 · 신년 예배 (10종)'],['절기 · 사순절·고난주간','절기 · 사순절·고난주간 (5종)'],['절기 · 종려주일','절기 · 종려주일 (4종)'],['절기 · 부활절','절기 · 부활절 (8종)'],['절기 · 성령강림절','절기 · 성령강림절 (6종)'],['절기 · 가정의 달','절기 · 가정의 달 (7종)'],['절기 · 추수·맥추감사','절기 · 추수·맥추감사 (7종)'],['절기 · 대강절·강림절','절기 · 대강절·강림절 (3종)'],['절기 · 성탄 전야','절기 · 성탄 전야 (12종)'],['절기 · 성탄절','절기 · 성탄절 (11종)'],['절기 · 송구영신','절기 · 송구영신 (11종)'],['예배 · 기도회·새벽예배','예배 · 기도회·새벽예배 (8종)'],['예배 · 청년·찬양집회','예배 · 청년·찬양집회 (7종)'],['예배 · 세례·성찬식','예배 · 세례·성찬식 (7종)'],['예배 · 추도·장례예배','예배 · 추도·장례예배 (8종)'],['하단 자막 가사 (성가대·특송)','하단 자막 가사 (성가대·특송) (16종)'],['전체','전체 147종 모두']];
         const opts=window._LY_CATS||fallback;
         const rawCat=settings.tplCat||'주일 · 순서·예배 테마';
         const selCat=opts.some(([v])=>v===rawCat)?rawCat:opts[0][0];
@@ -1277,17 +1277,17 @@ function btEdit(back){
   const curCat=window._btCat||'전체';
   dlg('성구 화면 디자인',`<div class="msed"><div class="msf">
     <p class="hint" style="margin:0 0 6px">성경봉독·추가 성구 슬라이드에 모두 적용돼요. 아래에서 직접 꾸미거나 내장 성구 템플릿 95종을 골라 쓸 수 있어요.</p>
-    <div class="row2"><div><label for="bt_mode">만드는 방식</label><select id="bt_mode" data-b="mode"><option value="design"${d.mode!=='pptx'?' selected':''}>기본 디자인 (아래에서 꾸미기)</option><option value="pptx"${d.mode==='pptx'?' selected':''}>PPT 템플릿 (.pptx · 내장 95종)</option></select></div>
-    ${d.mode!=='pptx'?`<div style="display:flex;align-items:flex-end"><button data-a="btopen" class="pri" style="width:100%">✨ 내장 성구 템플릿 95종 보기</button></div>`:''}</div>
+    <div class="row2"><div><label for="bt_mode">만드는 방식</label><select id="bt_mode" data-b="mode"><option value="design"${d.mode!=='pptx'?' selected':''}>기본 디자인 (아래에서 꾸미기)</option><option value="pptx"${d.mode==='pptx'?' selected':''}>PPT 템플릿 (.pptx · 내장 64종)</option></select></div>
+    ${d.mode!=='pptx'?`<div style="display:flex;align-items:flex-end"><button data-a="btopen" class="pri" style="width:100%">✨ 내장 성구 템플릿 64종 보기</button></div>`:''}</div>
     ${d.mode==='pptx'?`<div class="bttbox">
-      <p class="hint" id="btSummaryHint" style="margin:0 0 6px"><b>내장 성구 템플릿 95종</b> (전체 화면 · 절기별 · 예배별 · 하단 자막 DSK용) — 목록에서 <b>↓ / ↑ 방향키</b>로 하나씩 미리보며 바로 적용할 수 있어요.</p>
+      <p class="hint" id="btSummaryHint" style="margin:0 0 6px"><b>내장 성구 템플릿 64종</b> (주일 기본 · 절기별 · 예배별 · 하단 자막 DSK용) — 목록에서 <b>↓ / ↑ 방향키</b>로 하나씩 미리보며 바로 적용할 수 있어요.</p>
       <div class="row2">
         <div><label for="bt_ratio">화면 비율</label><select id="bt_ratio"><option value="16:10"${curRatio!=='16:9'?' selected':''}>16:10 (기본)</option><option value="16:9"${curRatio==='16:9'?' selected':''}>16:9 (와이드)</option></select></div>
-        <div><label for="bt_cat">분류</label><select id="bt_cat"><option value="전체"${curCat==='전체'?' selected':''}>전체 (95종)</option><option value="전체 화면"${curCat==='전체 화면'?' selected':''}>전체 화면 (10종)</option><option value="절기별 성구"${curCat==='절기별 성구'?' selected':''}>절기별 성구 (33종)</option><option value="예배별 성구"${curCat==='예배별 성구'?' selected':''}>예배별 성구 (12종)</option><option value="하단 자막"${curCat==='하단 자막'?' selected':''}>하단 자막 · DSK (40종)</option></select></div>
+        <div><label for="bt_cat">분류</label><select id="bt_cat"><option value="전체"${curCat==='전체'?' selected':''}>전체 (64종)</option><option value="주일 · 기본 성구"${curCat==='주일 · 기본 성구'?' selected':''}>주일 · 기본 성구 (10종)</option><option value="절기별 성구"${curCat==='절기별 성구'?' selected':''}>절기별 성구 (26종)</option><option value="예배별 성구"${curCat==='예배별 성구'?' selected':''}>예배별 성구 (12종)</option><option value="하단 자막"${curCat==='하단 자막'?' selected':''}>하단 자막 · DSK (16종)</option></select></div>
       </div>
       <div style="margin-top:6px"><label for="bt_builtin">내장 성구 템플릿 선택</label><select id="bt_builtin" size="6" style="width:100%;height:auto;padding:4px"><option value="">내장 템플릿 목록 불러오는 중…</option></select></div>
       <div class="tools" style="align-items:center;margin-top:8px"><b id="btCurName">${BTT?'📄 '+esc(BTT.name):'아직 고른 템플릿이 없어요'}</b><button data-a="bttpick">${BTT?'직접 만든 .pptx 고르기':'직접 .pptx 고르기'}</button><button data-a="bttdel" id="btDelBtn" class="del" style="${BTT?'':'display:none'}">템플릿 지우기</button></div>
-      <p class="hint" style="margin:6px 0 0">직접 만든 PPT는 본문 자리에 <b>[BODY]</b>, 장·절 자리에 <b>[STITLE: [CHAP:장 ]][PARA]절</b>을 넣으면 돼요. 하단 자막 40종은 배경 이미지가 없어 카메라 DSK에서 하단바만 깔끔하게 표시돼요.</p>
+      <p class="hint" style="margin:6px 0 0">직접 만든 PPT는 본문 자리에 <b>[BODY]</b>, 장·절 자리에 <b>[STITLE: [CHAP:장 ]][PARA]절</b>을 넣으면 돼요. 하단 자막 16종은 배경 이미지가 없어 카메라 DSK에서 하단바만 깔끔하게 표시돼요.</p>
       <p id="btWarn" class="hint warn" style="${BTT?'display:none':''}">템플릿을 고르기 전에는 기본 디자인으로 만들어요.</p></div>`:`
     <div class="row2"><div><label for="bt_tagFmt">장·절 표시 글</label><input id="bt_tagFmt" data-b="tagFmt" value="${esc(d.tagFmt)}"></div><div><label for="bt_bodyFmt">본문 글</label><input id="bt_bodyFmt" data-b="bodyFmt" value="${esc(d.bodyFmt)}"></div></div>
     <div class="row2"><div><label for="bt_bg">배경</label><select id="bt_bg" data-b="bg">${keys.map(k=>`<option value="${esc(k)}"${k===d.bg?' selected':''}>${esc(k==='black'?'검정 (기본)':bgName(k))}</option>`).join('')}</select></div>
@@ -5012,6 +5012,8 @@ async function loadBundledLyTpls(ratio,overwrite,cat,onProg){
     const dir=(ratio==='16:9')?'lyrics_16x9/':'lyrics_16x10/';
     const man=await readBundledJson('manifest.json');if(!man)return 0;
     const all=(man&&Array.isArray(man.lyrics))?man.lyrics:[];
+    const validIds=new Set(all.map(x=>x.id||x.file.replace(/\.pptx$/i,'')));
+    LYT=LYT.filter(t=>!t.builtin||validIds.has(t.name));
     const list=(!cat||cat==='전체')?all:all.filter(x=>(x.cat||'주일 · 순서·예배 테마')===cat);
     let ok=0,done=0;const total=list.length;
     for(const item of list){
@@ -5027,12 +5029,29 @@ async function loadBundledLyTpls(ratio,overwrite,cat,onProg){
       }catch(err){console.warn('[WP] tpl load err:',item.file,err)}
       if(onProg&&(done%3===0||done===total)){onProg(done,total);await new Promise(r=>setTimeout(r,0))}
     }
-    if(ok){await idbSet('kv','lyTpls',LYT);try{localStorage.setItem('wp.tplSeeded','1')}catch(_){}}
+    if(ok||validIds.size){await idbSet('kv','lyTpls',LYT);try{localStorage.setItem('wp.tplSeeded','1')}catch(_){}}
     return ok;
   }catch(err){console.warn('[WP] loadBundledLyTpls err:',err);return 0}
 }
-idbGet('kv','lyTpls').then(r=>{
-  if(Array.isArray(r)&&r.length){LYT=r;renderList();renderEdit();if($('#pv'))refreshPreview()}
+idbGet('kv','lyTpls').then(async r=>{
+  if(Array.isArray(r)&&r.length){
+    LYT=r;
+    try{
+      const man=await readBundledJson('manifest.json');
+      const all=(man&&Array.isArray(man.lyrics))?man.lyrics:[];
+      if(all.length){
+        const validIds=new Set(all.map(x=>x.id||x.file.replace(/\.pptx$/i,'')));
+        const next=LYT.filter(t=>!t.builtin||validIds.has(t.name));
+        if(next.length!==LYT.length){
+          LYT=next;
+          if(settings.lyTpl&&!LYT.some(t=>t.name===settings.lyTpl)){delete settings.lyTpl;LS.set('wb.settings',settings)}
+          if(settings.lyTplLow&&!LYT.some(t=>t.name===settings.lyTplLow)){delete settings.lyTplLow;LS.set('wb.settings',settings)}
+          await idbSet('kv','lyTpls',LYT);
+        }
+      }
+    }catch(_){}
+    renderList();renderEdit();if($('#pv'))refreshPreview();
+  }
 });
 Promise.all([idbGet('kv','logos'),idbGet('kv','logoC')]).then(async([L,old])=>{LOGOS=Array.isArray(L)?L:[];
   if(old&&old.d){if(!LOGOS.some(l=>l.id==='old'))LOGOS.unshift({id:'old',name:'바꾼 로고',d:old.d,w:old.w,h:old.h});
