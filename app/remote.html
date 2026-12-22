@@ -33,9 +33,12 @@ button.warn{background:#5a1d1d;border-color:#b33;color:#ffd6d6}
 .wait{text-align:center;color:#b9a99a;margin-top:20vh;line-height:1.8}
 [hidden]{display:none!important}
 .thw{position:relative;width:100%;max-width:520px;max-height:34vh;margin:0 auto;aspect-ratio:16/10;background:#000;border:1px solid #3a2e27;border-radius:10px;overflow:hidden}
+.thw.r169{aspect-ratio:16/9}
 .thw.nx{width:68%;max-width:340px;max-height:20vh;margin:0 auto}.thw iframe{position:absolute;inset:0;width:100%;height:100%;border:0;pointer-events:none;background:#000}
 @media (min-width:720px){#app{display:grid;grid-template-columns:minmax(280px,44%) 1fr;gap:4px 16px;align-items:start}#aTop{grid-column:1/-1}#aTh{position:sticky;top:10px}.thw{max-height:42vh}.thw.nx{width:85%;max-height:26vh}}
-.thw .bk{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#888;background:#000;font-size:15px}
+.thw .bk{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:10px 12px;text-align:center;white-space:pre-line;line-height:1.4;color:#f5ece0;background:#000;font-size:17px;overflow:hidden}
+.thw.nx .bk{font-size:14px;color:#cbbcae}
+.thw .bk.dim{color:#777}
 .sec{display:flex;gap:4px}.sec>button:first-child{flex:1}.sec .tg{width:46px;flex:none;text-align:center;font-size:13px;color:#b9a99a}
 .sls{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:2px 0 6px 10px}.sls button{min-height:36px;font-size:13px;text-align:left;padding:0 8px;border-radius:8px;background:#221a16;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}.sls button.cur{background:#233a5a;color:#cfe2ff}
 .lm{display:flex;gap:6px;align-items:center}.lm select{flex:1;font:inherit;background:#0d0a08;color:#f5ece0;border:1px solid #4a3a31;border-radius:10px;min-height:44px;padding:0 8px}
@@ -79,19 +82,19 @@ function clock(){const d=new Date(Date.now()+OFF);return String(d.getHours()).pa
 function cdLeft(){const c=S&&S.cd;return c?c.end-(Date.now()+(c.off||0)):0}
 let lastTop='',lastBody='',lastTh='',lastCur='',OPEN=-1,PEND=false;
 const busy=()=>{const a=document.activeElement;return !!(a&&a.closest&&a.closest('#app')&&/^(SELECT|TEXTAREA|INPUT)$/.test(a.tagName))};
-function thBox(html,cls,ph){return '<div class="thw'+(cls?' '+cls:'')+'">'+(html?'<iframe data-h="1"></iframe>':'<div class="bk">'+E(ph||'')+'</div>')+'</div>'}
-function thDoc(h){return '<!DOCTYPE html><html><head><meta charset="utf-8"><link rel="stylesheet" href="/r/stage.css"><style>html,body{margin:0;height:100%;overflow:hidden;background:#000;cursor:default}body{display:grid;place-items:center}</style></head><body>'+h+'</body></html>'}
+function thBox(html,cls,ph,dim){return '<div class="thw'+(cls?' '+cls:'')+'">'+(html?'<iframe data-h="1"></iframe>':'<div class="bk'+(dim?' dim':'')+'">'+E(ph||'')+'</div>')+'</div>'}
+function thDoc(h,r169){return '<!DOCTYPE html><html'+(r169?' class="r169"':'')+'><head><meta charset="utf-8"><link rel="stylesheet" href="/r/stage.css"><style>html,body{margin:0;height:100%;overflow:hidden;background:#000;cursor:default}body{display:grid;place-items:center}</style></head><body>'+h+'</body></html>'}
 function drawTh(s){const wy=window.scrollY;drawTh0(s);if(Math.abs(window.scrollY-wy)>1)window.scrollTo(0,wy)}
-function drawTh0(s){const T=$('aTh');
-  if(!s.on&&s.pre&&ROLE==='all'){const p=s.pre,h=(s.th||{}).cur||'';const key='P'+h+'\u0001'+p.i+p.sec;if(key===lastTh)return;lastTh=key;
-    T.innerHTML='<div class="lb"><span>미리 보기 · '+E(p.sec)+' ('+p.k+'/'+p.kn+')</span><span>'+(p.i+1)+' / '+p.n+'장 · 화면에는 안 나가요</span></div>'+(h?thBox(h):'<div class="sl">'+E(p.cur)+'</div>');
-    const f=T.querySelector('iframe');if(f)f.srcdoc=thDoc(h);return}
+function drawTh0(s){const T=$('aTh'),r169=s.ar==='16/9',rc=r169?'r169':'';
+  if(!s.on&&s.pre&&ROLE==='all'){const p=s.pre,h=(s.th||{}).cur||'';const key='P'+(r169?'9':'0')+h+'\u0001'+p.i+p.sec+'\u0001'+(p.cur||'');if(key===lastTh)return;lastTh=key;
+    T.innerHTML='<div class="lb"><span>미리 보기 · '+E(p.sec)+' ('+p.k+'/'+p.kn+')</span><span>'+(p.i+1)+' / '+p.n+'장 · 화면에는 안 나가요</span></div>'+thBox(h,rc,p.cur||' ',!p.cur);
+    const f=T.querySelector('iframe');if(f)f.srcdoc=thDoc(h,r169);return}
   if(!s.on){if(lastTh!==''){T.innerHTML='';lastTh=''}return}
-  const th=s.th||{},cur=s.black?'':th.cur||'',nx=th.next||'';const key=(s.black?'B':'')+cur+'\u0001'+nx+'\u0001'+(s.next?1:0)+'\u0001'+s.i+'/'+s.n+s.sec;if(key===lastTh)return;lastTh=key;
+  const th=s.th||{},cur=s.black?'':th.cur||'',nx=s.next?(th.next||''):'';const key=(r169?'9':'0')+(s.black?'B':'')+cur+'\u0001'+nx+'\u0001'+(s.next?1:0)+'\u0001'+s.i+'/'+s.n+s.sec+'\u0001'+(s.cur||'')+'\u0001'+(s.next||'');if(key===lastTh)return;lastTh=key;
   const lab=(t,r)=>'<div class="lb"><span>'+t+'</span><span>'+(r||'')+'</span></div>';
-  T.innerHTML=lab('지금 · '+E(s.sec)+' ('+s.k+'/'+s.kn+')',(s.i+1)+' / '+s.n+'장')+(cur?thBox(cur):'<div class="sl'+(s.black?' blk':'')+'">'+(s.black?'검은 화면':E(s.cur)||' ')+'</div>')
-    +lab('다음'+(s.nsec?' · '+E(s.nsec):''))+(s.next?(nx?thBox(nx,'nx'):'<div class="sl nx">'+E(s.next)+'</div>'):'<div class="sl nx">마지막 장이에요</div>');
-  const hs=[cur,s.next?nx:''].filter(Boolean);T.querySelectorAll('iframe').forEach((f,k)=>{f.srcdoc=thDoc(hs[k])})}
+  T.innerHTML=lab('지금 · '+E(s.sec)+' ('+s.k+'/'+s.kn+')',(s.i+1)+' / '+s.n+'장')+thBox(cur,rc,s.black?'검은 화면':(s.cur||' '),s.black||!s.cur)
+    +lab('다음'+(s.nsec?' · '+E(s.nsec):''))+thBox(nx,'nx'+(r169?' r169':''),s.next?s.next:'마지막 장이에요',!s.next);
+  const hs=[cur,nx].filter(Boolean);T.querySelectorAll('iframe').forEach((f,k)=>{f.srcdoc=thDoc(hs[k],r169)})}
 function secList(secs,ci,cc){return '<div class="list" id="lst">'+(secs||[]).map((x,j)=>'<div class="sec"><button data-c="'+cc+'" data-a="'+x.k+'" class="'+(x.on?'cur':'')+'">'+E(x.n)+'</button>'+((x.sl||[]).length>1?'<button class="tg" data-x="tg" data-j="'+j+'">'+(OPEN===j?'▴':'▾')+' '+x.sl.length+'</button>':'')+'</div>'+(OPEN===j?'<div class="sls">'+x.sl.map((y,q)=>'<button data-c="'+cc+'" data-a="'+y.i+'" class="'+(y.i===ci?'cur':'')+'">'+(q+1)+'. '+E(y.t)+'</button>').join('')+'</div>':'')).join('')+'</div>'}
 function lmSel(lm){return '<div class="lb"><span>방송(OBS) 모드 · 이 순서</span></div><div class="lm"><select id="lmS"><option value="">기본 ('+E(lm.def)+')</option>'+Object.entries(lm.opts||{}).map(([k,v])=>'<option value="'+E(k)+'"'+(lm.v===k?' selected':'')+'>'+E(v)+'</option>').join('')+'</select></div>'}
 function obsBox(o){return '<div class="box"><h4>OBS 원격 조정</h4>'+(o.on?'<div class="obsst">'+(o.stream?'<b>● 방송 중</b> · ':'')+(o.rec?'<b>● 녹화 중</b> · ':'')+'장면: '+E(o.cur||'-')+'</div><div class="g3">'+o.scenes.map(n=>'<button data-c="obsscene" data-a="'+E(n)+'" class="'+(n===o.cur?'on':'')+'">'+E(n)+'</button>').join('')+'</div><div class="g2b"><button data-c="obsout" data-a="'+(o.stream?'sstop':'sstart')+'" data-q="'+(o.stream?'OBS 방송을 끝낼까요?':'OBS 방송을 시작할까요?')+'" class="'+(o.stream?'warn':'')+'">'+(o.stream?'방송 끝':'방송 시작')+'</button><button data-c="obsout" data-a="'+(o.rec?'rstop':'rstart')+'" data-q="'+(o.rec?'녹화를 끝낼까요?':'녹화를 시작할까요?')+'" class="'+(o.rec?'warn':'')+'">'+(o.rec?'녹화 끝':'녹화 시작')+'</button></div>':'<div class="obsst">OBS에 연결되어 있지 않아요 (컴퓨터의 OBS 원격 조정 설정 확인)</div>')+'</div>'}

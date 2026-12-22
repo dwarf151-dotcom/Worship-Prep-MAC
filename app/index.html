@@ -308,6 +308,7 @@ textarea::selection{background:#ffd54a;color:#000}
 .pmain{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:16px;padding:16px;flex:1;min-height:0}
 .pcur small,.pnx small{display:block;color:#cbbcab;margin-bottom:6px}
 .pcur{display:flex;flex-direction:column;min-height:0;min-width:0}#pNow{flex:1;min-height:0;container-type:size;display:flex;justify-content:center;align-items:flex-start}#pNow>.sl{width:min(100cqw,160cqh);flex:none}
+#pres.r169 #pNow>.sl{width:min(100cqw,177.78cqh);aspect-ratio:16/9;background-size:100% 100%}#pres.r169 .pnx .sl,#pres.r169 .psl .sl{aspect-ratio:16/9;background-size:100% 100%}#pres.r169 #pNow>.sl .e img,#pres.r169 .pnx .sl .e img,#pres.r169 .psl .sl .e img{object-fit:contain}#pres.r169 #pNow>.sl video.bgv,#pres.r169 .pnx .sl video.bgv{object-fit:cover}
 .pnx{min-height:0;min-width:0;overflow-y:auto;overflow-x:hidden;scrollbar-width:thin}
 .pvtime{display:inline-flex;align-items:center;min-height:30px;padding:2px 10px;border-radius:8px;border:1px solid #4a3a31;color:#fff;font:600 14px/1.2 system-ui,sans-serif;font-variant-numeric:tabular-nums;white-space:nowrap;
   background:linear-gradient(90deg,#c4161c99 var(--pc,0%),#2d221d var(--pc,0%))}.pvtime[hidden]{display:none}.pvtime:not(.play){opacity:.85}.pcur .sl{border:3px solid #c4161c}.pnx .sl{opacity:.9}
@@ -320,7 +321,7 @@ textarea::selection{background:#ffd54a;color:#000}
 #pmini{flex-wrap:wrap;max-width:calc(100vw - 32px)}#pmini button{min-height:36px;padding:4px 10px;background:#2d221d;border-color:#4a3a31;color:#fff}#pmini button.pri{background:var(--red)}
 #stageHere{position:fixed;inset:0;z-index:60;background:#000;display:grid;place-items:center;cursor:none}
 #stageHere .sl{width:min(100vw,160vh);border-radius:0;box-shadow:none}
-#stageHere.r169 .sl{width:min(100vw,177.78vh);aspect-ratio:16/9;background-size:cover}#stageHere.r169 .sl .e img{object-fit:contain}#stageHere.r169 .sl video.bgv{object-fit:cover}#stageHere.cov{overflow:hidden}#stageHere.cov .sl{width:max(100vw,160vh)}#stageHere .sl i{display:none}#stageHere video{position:absolute;object-fit:contain}
+#stageHere.r169 .sl{width:min(100vw,177.78vh);aspect-ratio:16/9;background-size:100% 100%}#stageHere.r169 .sl .e img{object-fit:contain}#stageHere.r169 .sl video.bgv{object-fit:cover}#stageHere.cov{overflow:hidden}#stageHere.cov .sl{width:max(100vw,160vh)}#stageHere .sl i{display:none}#stageHere video{position:absolute;object-fit:contain}
 @media(max-width:800px){.pmain{grid-template-columns:minmax(0,1fr)}}
 .pvbar{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;position:sticky;top:-14px;z-index:29;background:var(--panel);padding:8px 0 10px;margin-top:-6px;border-bottom:1px solid var(--line)}
 .pvbar label{margin:0;font-size:14px;color:var(--ink)}.pvbar input[type=range]{width:min(320px,50vw);padding:0;accent-color:var(--red)}
@@ -3305,7 +3306,7 @@ const STAGECSS=`*{box-sizing:border-box}html,body{margin:0;height:100%;backgroun
 .sl{position:relative;width:min(100vw,160vh);aspect-ratio:16/10;container-type:inline-size;background:#000 center/100% 100% no-repeat;overflow:hidden;font-family:"배달의민족 도현","BM DoHyeon","Do Hyeon",sans-serif}
 .sl .e{position:absolute;display:flex;white-space:pre-wrap;word-break:keep-all}.sl .e img{width:100%;height:100%}.sl i{display:none}.sl video{position:absolute;object-fit:contain;background:#000}.sl video.bgv{inset:0;width:100%;height:100%;object-fit:fill;background:none}
 .hint2{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);color:#fff;background:#000a;font:16px sans-serif;padding:8px 14px;border-radius:8px}
-.r169 .sl{width:min(100vw,177.78vh);aspect-ratio:16/9;background-size:cover}.r169 .sl .e img{object-fit:contain}.r169 .sl video.bgv{object-fit:cover}
+.r169 .sl{width:min(100vw,177.78vh);aspect-ratio:16/9;background-size:100% 100%}.r169 .sl .e img{object-fit:contain}.r169 .sl video.bgv{object-fit:cover}
 .cov .sl{width:max(100vw,160vh)}`;
 function stageHTML(e){
   if(PR.logo&&window.__wpBuildLogoHTML)return window.__wpBuildLogoHTML(false);
@@ -3319,7 +3320,7 @@ function stageHTML(e){
 const STFIT={auto:'자동 (현장 화면 비율에 맞춤)',contain:'16:10 그대로 (16:9 화면이면 양옆 검은 띠)',r169:'16:9 화면에 맞추기 (글자 배치를 위아래로 살짝 줄여 꽉 차게)',cover:'꽉 채우기 (위아래 조금 잘림)'};
 function stFitMode(w){const m=settings.stFit||'auto';if(m!=='auto')return m;try{const r=w.innerWidth/w.innerHeight;return r>1.7?'r169':'contain'}catch(e){return 'contain'}}
 function stFitApply(skipOv){const d=stageDoc();if(!d)return;const w=d.defaultView,el=PR.mode==='here'?$('#stageHere'):d.documentElement;if(!el)return;const m=stFitMode(w);
-  el.classList.toggle('r169',m==='r169');el.classList.toggle('cov',m==='cover');if(!skipOv&&window.__wpSyncStageOverlay)try{window.__wpSyncStageOverlay()}catch(_){}if(w&&!w.__sfL){w.__sfL=1;w.addEventListener('resize',()=>{stFitApply();castPush()})}}
+  el.classList.toggle('r169',m==='r169');el.classList.toggle('cov',m==='cover');{const pr=$('#pres');if(pr&&!pr.hidden)pr.classList.toggle('r169',m==='r169')}if(!skipOv&&window.__wpSyncStageOverlay)try{window.__wpSyncStageOverlay()}catch(_){}if(w&&!w.__sfL){w.__sfL=1;w.addEventListener('resize',()=>{stFitApply();castPush()})}}
 function stFitInfo(){const d=PR.on?stageDoc():null;let w=null;try{w=d&&d.defaultView}catch(e){}
   if(!w)return '발표를 시작하면 현장 화면 크기를 보고 맞춰요. 편집 화면 미리 보기와 PPT 파일은 16:10 그대로예요.';
   const W=Math.round(w.innerWidth*(w.devicePixelRatio||1)),Hh=Math.round(w.innerHeight*(w.devicePixelRatio||1)),r=W/Hh;
@@ -3360,6 +3361,7 @@ function drawCtl(){
   const L=PR.list,i=PR.i,e=PR.override||L[i];const n=L.length;
   $('#pCnt').textContent=`${PR.override?'즉석 송출':(e?e.g+'번':'')} (${i+1} / ${n}장)${PR.black?' · 검은 화면':(PR.logo?' · 로고 화면':'')}`;$('#pmT').textContent=`발표 중 · ${e?e.g+'번':''}`;markLive();
   if($('#pres').hidden)return;
+  $('#pres').classList.toggle('r169',remAr()==='16/9');
   setHTML($('#pNow'),PR.black?'<div class="sl"></div>':(PR.logo&&window.__wpBuildLogoHTML?`<div class="sl" style="position:relative;overflow:hidden;background:#000">${window.__wpBuildLogoHTML(true)}</div>`:(e?slideHTML(e.s,null):'')));
   setHTML($('#pNext'),L[i+1]?slideHTML(L[i+1].s,null):'<div class="empty">마지막 장이에요</div>');
   vidUI();
@@ -3380,7 +3382,7 @@ async function openStageAt(pick){
   PR.mode=mode;PR.monId=d?d.id:null;PR.win=null;
   if(mode==='cast')return true;
   if(mode==='here'){const h=$('#stageHere');h.hidden=false;try{await h.requestFullscreen()}catch(e){}return true}
-  const feat=d?`popup,left=${d.availLeft},top=${d.availTop},width=${d.availWidth},height=${d.availHeight}`:'popup,width=1024,height=640';
+  const feat=d?`popup,left=${d.availLeft},top=${d.availTop},width=${d.availWidth},height=${d.availHeight}`:(remAr()==='16/9'?'popup,width=1024,height=576':'popup,width=1024,height=640');
   PR.wn=(PR.wn||0)+1;let w=null;try{w=window.open('','prep_present_'+PR.wn,feat)}catch(e){}
   if(!w){PR.mode='off';return false}
   PR.win=w;const doc=w.document;doc.open();doc.write(`<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><title>예배 발표</title>${APP?'':'<link href="https://fonts.googleapis.com/css2?family=Do+Hyeon&display=swap" rel="stylesheet">'}<style>${STAGECSS}</style></head><body><div id="st"></div></body></html>`);doc.close();
@@ -4421,7 +4423,8 @@ function remPre(st){const L=presList();st.pls=plan.items.filter(mpHas).map(it=>(
   const i=Math.min(Math.max(0,REM_PV|0),L.length-1);REM_PV=i;const e=L[i],ii=e.ii;let a=i,b=i;while(a>0&&L[a-1].ii===ii)a--;while(b<L.length-1&&L[b+1].ii===ii)b++;
   const secs=[];L.forEach((x,k)=>{if(!k||L[k-1].ii!==x.ii)secs.push({n:itemName(x.it),k,on:x.ii===ii})});
   st.pre={i,n:L.length,id:e.it.id,sec:itemName(e.it),k:i-a+1,kn:b-a+1,cur:slText(e)||`(${itemName(e.it)} · 그림)`,secs:remSl(L,secs),ed:remEd(e),lm:remLm(e.it)}}
-function remState(){const st={on:!!PR.on,cd:cdState(),t:nowT()};
+function remAr(){try{const d=PR.on?stageDoc():null,w=d&&d.defaultView;if(w){const m=stFitMode(w);if(m==='r169')return '16/9';if(m==='contain')return '16/10';const r=w.innerWidth/w.innerHeight;return r>1.7?'16/9':'16/10'}}catch(e){}if(settings.stFit==='r169')return '16/9';if(settings.stFit==='contain')return '16/10';return settings.tplRatio==='16:9'?'16/9':'16/10'}
+function remState(){const st={on:!!PR.on,cd:cdState(),t:nowT(),ar:remAr()};
   if(OBSC.on)st.obs={on:OBS.st==='on',scenes:OBS.scenes||[],cur:OBS.cur||'',stream:!!OBS.stream,rec:!!OBS.rec};
   if(!PR.on){remPre(st);return st}
   const L=PR.list,i=PR.i,e=PR.override||L[i]||null,nx=L[i+1]||null;const ii=e?e.ii:null;let a=i,b=i;while(a>0&&L[a-1].ii===ii)a--;while(b<L.length-1&&L[b+1].ii===ii)b++;
