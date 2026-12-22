@@ -439,7 +439,7 @@ ipcMain.on('rtc-answer', (e, a) => {
 const REM = { on: false, pin: '', pin2: '', clients: new Set(), state: { on: false }, fail: new Map() };
 const REM_GO = new Set(['next', 'prev', 'hello']);   // 설교자용(넘기기만)이 할 수 있는 것
 function remRole(pin) { pin = String(pin || ''); if (!REM.on || !/^\d{4}$/.test(pin)) return ''; if (pin === REM.pin) return 'all'; if (REM.pin2 && pin === REM.pin2) return 'go'; return ''; }
-function remIp(req) { return String(req.socket && req.socket.remoteAddress || ''); }
+function remIp(req) { const cf = req.headers && (req.headers['cf-connecting-ip'] || req.headers['x-forwarded-for']); if (cf) return String(cf).split(',')[0].trim(); return String(req.socket && req.socket.remoteAddress || ''); }
 function remBlocked(req) { const f = REM.fail.get(remIp(req)); return !!(f && f.n >= 8 && Date.now() - f.t < 60000); }
 function remBad(req) { const ip = remIp(req), f = REM.fail.get(ip) || { n: 0, t: 0 }; if (Date.now() - f.t > 60000) f.n = 0; f.n++; f.t = Date.now(); REM.fail.set(ip, f); }
 function remNotify() { if (mainWin && !mainWin.isDestroyed()) mainWin.webContents.send('remote-clients', REM.clients.size); }
@@ -447,9 +447,171 @@ function remBody(req, cb) { let b = ''; req.on('data', c => { b += c; if (b.leng
 function remKick(why) { const line = `data: ${JSON.stringify({ bye: why })}\n\n`; for (const c of REM.clients) { try { c.res.write(line); c.res.end(); } catch (e) {} } REM.clients.clear(); remNotify(); }
 ipcMain.handle('remoteSet', (e, o) => { o = o || {}; const was = REM.on, pin = REM.pin, pin2 = REM.pin2;
   REM.on = !!o.on; REM.pin = String(o.pin || ''); REM.pin2 = String(o.pin2 || '');
-  if (was && !REM.on) remKick('off');
+  if (was && !REM.on) { remKick('off'); tunnelStop(); }
   else if (REM.on && (pin !== REM.pin || pin2 !== REM.pin2)) { for (const c of [...REM.clients]) { if (remRole(c.pin) !== c.role) { try { c.res.write(`data: ${JSON.stringify({ bye: 'pin' })}\n\n`); c.res.end(); } catch (e) {} REM.clients.delete(c); } } remNotify(); }
   return true; });
+/* ---------- 모바일 데이터(5G/LTE)용 리모컨: Cloudflare Quick Tunnel (cloudflared) ---------- */
+const TUN = { p: null, url: '', state: 'off', err: '', bin: '', dlPct: 0, starting: false };
+function tunSend() {
+  if (mainWin && !mainWin.isDestroyed()) {
+    mainWin.webContents.send('remote-tunnel-status', { state: TUN.state, url: TUN.url, err: TUN.err, dlPct: TUN.dlPct, hasBin: !!findCloudflared() });
+  }
+}
+function tunBinName() { return process.platform === 'win32' ? 'cloudflared.exe' : 'cloudflared'; }
+function tunCacheDir() { return path.join(app.getPath('userData'), 'bin'); }
+function findCloudflared() {
+  const name = tunBinName();
+  const cands = [
+    path.join(tunCacheDir(), name),
+    ...(process.platform === 'win32'
+      ? [
+          path.join(process.env['ProgramFiles(x86)'] || 'C:\\Program Files (x86)', 'cloudflared', name),
+          path.join(process.env.ProgramFiles || 'C:\\Program Files', 'cloudflared', name)
+        ]
+      : ['/opt/homebrew/bin/cloudflared', '/usr/local/bin/cloudflared', '/usr/bin/cloudflared'])
+  ];
+  const pathDirs = String(process.env.PATH || '').split(path.delimiter).filter(Boolean);
+  for (const d of pathDirs) cands.push(path.join(d, name));
+  for (const c of cands) { try { if (fs.existsSync(c) && fs.statSync(c).isFile()) return c; } catch (_) {} }
+  return '';
+}
+function tunHttpDownload(url, dest, onPct, redirects) {
+  return new Promise((resolve, reject) => {
+    if ((redirects || 0) > 6) return reject(new Error('리다이렉트가 너무 많아요'));
+    const req = https.get(url, { headers: { 'User-Agent': 'WorshipPrep' }, timeout: 25000 }, res => {
+      if ([301, 302, 303, 307, 308].includes(res.statusCode) && res.headers.location) {
+        res.resume();
+        const nextUrl = new URL(res.headers.location, url).href;
+        tunHttpDownload(nextUrl, dest, onPct, (redirects || 0) + 1).then(resolve, reject);
+        return;
+      }
+      if (res.statusCode !== 200) { res.resume(); return reject(new Error(`다운로드 실패 (HTTP ${res.statusCode})`)); }
+      const total = parseInt(res.headers['content-length'] || '0', 10) || 0;
+      let got = 0;
+      const out = fs.createWriteStream(dest);
+      res.on('data', chunk => {
+        got += chunk.length;
+        if (total && onPct) onPct(Math.min(99, Math.round(got * 100 / total)));
+      });
+      res.pipe(out);
+      out.on('finish', () => { out.close(() => { if (onPct) onPct(100); resolve(dest); }); });
+      out.on('error', err => { try { fs.unlinkSync(dest); } catch (_) {} reject(err); });
+    });
+    req.on('timeout', () => { req.destroy(new Error('다운로드 시간이 초과되었어요')); });
+    req.on('error', reject);
+  });
+}
+async function ensureCloudflared() {
+  const found = findCloudflared();
+  if (found) return found;
+  const dir = tunCacheDir();
+  fs.mkdirSync(dir, { recursive: true });
+  const binPath = path.join(dir, tunBinName());
+  TUN.state = 'downloading'; TUN.dlPct = 0; TUN.err = ''; tunSend();
+  let dlUrl = '';
+  let isTgz = false;
+  if (process.platform === 'win32') {
+    dlUrl = 'https://github.com/cloudflare/cloudflared/releases/latest/download/cloudflared-windows-amd64.exe';
+  } else if (process.platform === 'darwin') {
+    isTgz = true;
+    dlUrl = process.arch === 'arm64'
+      ? 'https://github.com/cloudflare/cloudflared/releases/latest/download/cloudflared-darwin-arm64.tgz'
+      : 'https://github.com/cloudflare/cloudflared/releases/latest/download/cloudflared-darwin-amd64.tgz';
+  } else {
+    throw new Error('이 운영체제에서는 자동 다운로드를 지원하지 않아요.');
+  }
+  const tmpFile = isTgz ? path.join(dir, 'cloudflared.tgz') : (binPath + '.tmp');
+  await tunHttpDownload(dlUrl, tmpFile, pct => { TUN.dlPct = pct; tunSend(); });
+  if (isTgz) {
+    await new Promise((resolve, reject) => {
+      const t = spawn('/usr/bin/tar', ['-xzf', tmpFile, '-C', dir], { stdio: 'ignore' });
+      t.on('error', reject);
+      t.on('close', code => code === 0 ? resolve() : reject(new Error('압축 해제에 실패했어요.')));
+    });
+    try { fs.unlinkSync(tmpFile); } catch (_) {}
+    try { fs.chmodSync(binPath, 0o755); } catch (_) {}
+  } else {
+    try { if (fs.existsSync(binPath)) fs.unlinkSync(binPath); } catch (_) {}
+    fs.renameSync(tmpFile, binPath);
+  }
+  if (!fs.existsSync(binPath)) throw new Error('cloudflared 실행 파일을 준비하지 못했어요.');
+  return binPath;
+}
+function tunnelStop() {
+  if (TUN.p) {
+    try { TUN.p.kill('SIGTERM'); } catch (_) {}
+    const oldP = TUN.p;
+    setTimeout(() => { try { if (!oldP.killed) oldP.kill('SIGKILL'); } catch (_) {} }, 1200);
+    TUN.p = null;
+  }
+  TUN.url = ''; TUN.state = 'off'; TUN.err = ''; TUN.dlPct = 0; TUN.starting = false;
+  tunSend();
+  return { ok: true, state: 'off', url: '' };
+}
+async function tunnelStart(port) {
+  if (TUN.starting) return { ok: false, err: '이미 연결을 시작하는 중이에요.' };
+  if (TUN.p && TUN.url && TUN.state === 'on') return { ok: true, state: 'on', url: TUN.url };
+  tunnelStop();
+  const targetPort = Math.max(1024, Math.min(65535, +port || CAST.port || 7480));
+  TUN.starting = true; TUN.state = 'starting'; TUN.err = ''; TUN.url = ''; tunSend();
+  let bin = '';
+  try {
+    bin = await ensureCloudflared();
+  } catch (err) {
+    TUN.starting = false; TUN.state = 'error'; TUN.err = String(err && err.message || err); tunSend();
+    return { ok: false, err: TUN.err };
+  }
+  TUN.state = 'starting'; TUN.err = ''; tunSend();
+  return new Promise(resolve => {
+    let settled = false;
+    const finish = (ok, err) => {
+      if (settled) return;
+      settled = true;
+      TUN.starting = false;
+      clearTimeout(timer);
+      if (!ok) {
+        TUN.state = 'error'; TUN.err = err || '외부 주소를 만들지 못했어요.'; TUN.url = '';
+        if (TUN.p) { try { TUN.p.kill('SIGKILL'); } catch (_) {} TUN.p = null; }
+        tunSend();
+        resolve({ ok: false, err: TUN.err });
+      } else {
+        TUN.state = 'on'; TUN.err = '';
+        tunSend();
+        resolve({ ok: true, state: 'on', url: TUN.url });
+      }
+    };
+    const timer = setTimeout(() => finish(false, '외부 주소 발급 시간이 초과되었어요. 인터넷 연결을 확인해 주세요.'), 30000);
+    let p;
+    try {
+      p = spawn(bin, ['tunnel', '--url', `http://127.0.0.1:${targetPort}`, '--no-autoupdate'], { windowsHide: true });
+    } catch (err) {
+      finish(false, 'cloudflared 실행 오류: ' + (err && err.message || err));
+      return;
+    }
+    TUN.p = p;
+    const onData = chunk => {
+      const txt = String(chunk || '');
+      const m = txt.match(/https:\/\/[a-z0-9-]+\.trycloudflare\.com/i);
+      if (m && !TUN.url) {
+        TUN.url = m[0];
+        finish(true);
+      }
+    };
+    if (p.stdout) p.stdout.on('data', onData);
+    if (p.stderr) p.stderr.on('data', onData);
+    p.on('error', err => finish(false, String(err && err.message || err)));
+    p.on('close', code => {
+      if (TUN.p === p) {
+        TUN.p = null;
+        if (!settled) finish(false, `터널 연결이 종료되었어요 (코드 ${code}).`);
+        else { TUN.url = ''; TUN.state = 'off'; tunSend(); }
+      }
+    });
+  });
+}
+ipcMain.handle('remoteTunnelStatus', () => ({ state: TUN.state, url: TUN.url, err: TUN.err, dlPct: TUN.dlPct, hasBin: !!findCloudflared() }));
+ipcMain.handle('remoteTunnelStart', (e, o) => tunnelStart(o && o.port));
+ipcMain.handle('remoteTunnelStop', () => tunnelStop());
 ipcMain.on('remoteState', (e, st) => { REM.state = st || { on: false }; const line = `data: ${JSON.stringify(REM.state)}\n\n`; for (const c of REM.clients) { try { c.res.write(line); } catch (e) {} } });
 /* WP_V12_UPGRADE_STATE */
 const WP_UP = {
@@ -610,10 +772,14 @@ fetch('/r/upgrade').then(r=>r.json()).then(apply).catch(()=>{});
   const json = (code, o) => { res.writeHead(code, { 'Content-Type': 'application/json', 'Cache-Control': 'no-cache' }); res.end(JSON.stringify(o || {})); };
   if (u === '/r/login' && req.method === 'POST') { remBody(req, o => { if (!REM.on) return json(503, { err: 'off' }); if (remBlocked(req)) return json(429, { err: 'wait' });
       const role = remRole(o.pin); if (!role) { remBad(req); return json(403, { err: 'pin' }); } json(200, { role }); }); return true; }
+  if (u === '/r/state') { const q = new URL(req.url, 'http://x').searchParams; const pin = q.get('pin') || '', role = remRole(pin);
+    if (!REM.on) { json(503, { err: 'off' }); return true; } if (remBlocked(req)) { json(429, { err: 'wait' }); return true; }
+    if (!role) { remBad(req); json(403, { err: 'pin' }); return true; }
+    json(200, { ...REM.state, role }); return true; }
   if (u === '/r/events') { const q = new URL(req.url, 'http://x').searchParams; const pin = q.get('pin') || '', role = remRole(pin);
     if (!REM.on) { res.writeHead(503); res.end(); return true; } if (remBlocked(req)) { res.writeHead(429); res.end(); return true; }
     if (!role) { remBad(req); res.writeHead(403); res.end(); return true; }
-    res.writeHead(200, { 'Content-Type': 'text/event-stream; charset=utf-8', 'Cache-Control': 'no-cache', 'Connection': 'keep-alive' });
+    res.writeHead(200, { 'Content-Type': 'text/event-stream; charset=utf-8', 'Cache-Control': 'no-cache, no-transform', 'Connection': 'keep-alive', 'X-Accel-Buffering': 'no' });
     res.write('retry: 2000\n\n'); res.write(`data: ${JSON.stringify({ ...REM.state, role })}\n\n`);
     const c = { res, pin, role }; REM.clients.add(c); remNotify();
     if (mainWin && !mainWin.isDestroyed()) mainWin.webContents.send('remote-cmd', { c: 'hello' });
@@ -651,6 +817,7 @@ function castHandler(req, res) {
 function castNotify() { if (mainWin && !mainWin.isDestroyed()) mainWin.webContents.send('cast-clients', CAST.clients.size); }
 function castBroadcast() { const line = `data: ${JSON.stringify(CAST.state)}\n\n`; for (const c of CAST.clients) { try { c.write(line); } catch (e) {} } }
 function castStop() {
+  tunnelStop();
   if (CAST.ka) { clearInterval(CAST.ka); CAST.ka = null; }
   for (const c of CAST.clients) { try { c.end(); } catch (e) {} } CAST.clients.clear();
   for (const c of REM.clients) { try { c.res.end(); } catch (e) {} } REM.clients.clear(); remNotify();

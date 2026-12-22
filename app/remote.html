@@ -63,13 +63,18 @@ async function login(p){try{const r=await fetch('/r/login',{method:'POST',header
  catch(e){showLogin('컴퓨터에 연결하지 못했어요. 같은 와이파이인지 확인해 주세요.')}}
 $('lgo').onclick=()=>login($('pin').value.trim());$('pin').addEventListener('keydown',e=>{if(e.key==='Enter')login($('pin').value.trim())});
 $('pin').addEventListener('input',e=>{const v=e.target.value.replace(/\D/g,'').slice(0,4);e.target.value=v;if(v.length===4)login(v)});
-function conn(){if(es)es.close();es=new EventSource('/r/events?pin='+encodeURIComponent(PIN));
-  es.onopen=()=>{live=true;draw()};
-  es.onmessage=ev=>{const d=JSON.parse(ev.data);if(d.bye){es.close();if(d.bye==='pin'){localStorage.removeItem('wbRemPin');showLogin('비밀번호가 바뀌었어요. 새 번호를 넣어 주세요.')}else showLogin('컴퓨터에서 휴대폰 리모컨을 껐어요.');return}
-    if(d.role)ROLE=d.role;S=d;OFF=(d.t||Date.now())-Date.now();if(d.cd&&d.cd.now)d.cd.off=d.cd.now-Date.now();draw()};
+function applyState(d){if(!d||d.err)return;if(d.role)ROLE=d.role;if(!d.th&&S&&S.th){const sameOn=!!d.on===!!S.on&&d.on&&d.i===S.i&&d.sec===S.sec;const samePre=!d.on&&!S.on&&d.pre&&S.pre&&d.pre.i===S.pre.i&&d.pre.sec===S.pre.sec;if(sameOn||samePre)d.th=S.th}S=d;OFF=(d.t||Date.now())-Date.now();if(d.cd&&d.cd.now)d.cd.off=d.cd.now-Date.now();draw()}
+let lastSseAt=0,pullBusy=false;
+async function pullState(){if(pullBusy||!PIN)return;pullBusy=true;try{const r=await fetch('/r/state?pin='+encodeURIComponent(PIN)+'&_='+Date.now(),{cache:'no-store'});if(r.status===403){localStorage.removeItem('wbRemPin');showLogin('비밀번호가 바뀌었어요. 새 번호를 넣어 주세요.');return}if(r.status===503){showLogin('컴퓨터에서 휴대폰 리모컨이 꺼져 있어요.');return}if(!r.ok)return;const d=await r.json();if(d&&!d.err){live=true;applyState(d)}}catch(e){}finally{pullBusy=false}}
+let pollT=null;
+function conn(){if(es)es.close();pullState();clearInterval(pollT);pollT=setInterval(()=>{if(!document.hidden&&PIN&&Date.now()-lastSseAt>2500)pullState()},1200);
+  es=new EventSource('/r/events?pin='+encodeURIComponent(PIN));
+  es.onopen=()=>{live=true;pullState();draw()};
+  es.onmessage=ev=>{lastSseAt=Date.now();const d=JSON.parse(ev.data);if(d.bye){es.close();if(d.bye==='pin'){localStorage.removeItem('wbRemPin');showLogin('비밀번호가 바뀌었어요. 새 번호를 넣어 주세요.')}else showLogin('컴퓨터에서 휴대폰 리모컨을 껐어요.');return}
+    applyState(d)};
   es.onerror=()=>{live=false;draw();es.close();setTimeout(()=>{fetch('/r/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({pin:PIN})}).then(r=>{if(r.status===403){localStorage.removeItem('wbRemPin');showLogin('비밀번호가 바뀌었어요. 새 번호를 넣어 주세요.')}else if(r.status===503)showLogin('컴퓨터에서 휴대폰 리모컨을 껐어요.');else conn()}).catch(()=>setTimeout(conn,2000))},1500)}}
 function cmd(c,a){if(navigator.vibrate)try{navigator.vibrate(12)}catch(e){}
-  fetch('/r/cmd',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({pin:PIN,c,a})}).then(r=>{if(r.status===403){localStorage.removeItem('wbRemPin');showLogin('비밀번호가 바뀌었어요.')}}).catch(()=>{})}
+  fetch('/r/cmd',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({pin:PIN,c,a})}).then(r=>{if(r.status===403){localStorage.removeItem('wbRemPin');showLogin('비밀번호가 바뀌었어요.')}else if(r.ok){setTimeout(pullState,40);setTimeout(pullState,260)}}).catch(()=>{})}
 function clock(){const d=new Date(Date.now()+OFF);return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')}
 function cdLeft(){const c=S&&S.cd;return c?c.end-(Date.now()+(c.off||0)):0}
 let lastTop='',lastBody='',lastTh='',lastCur='',OPEN=-1,PEND=false;
@@ -124,6 +129,7 @@ function draw(){const A=$('app');if(A.hidden)return;if(busy()){PEND=true;return}
     if(!s.cd)b+='<div style="margin-top:8px"><button data-c="cdgo">카운트다운 시작 (설정대로)</button></div>';
     b+='<div class="lb"><span>순서 (▾를 누르면 장 목록)</span></div>'+secList(s.secs,s.i,'go');
     b+='<div class="lb"><span>모니터 메시지'+(s.msg?' · 지금: '+E(s.msg):'')+'</span></div><div class="msg"><input id="msgI" maxlength="80" placeholder="찬양팀·강단 모니터에 띄울 말"><button data-c="msg">띄우기</button>'+(s.msg?'<button data-c="msgclr">지우기</button>':'')+'</div>';
+    b+='<div style="margin-top:14px"><button data-c="end" data-q="발표를 종료할까요? (현장 화면이 내려갑니다)" class="warn">■ 발표 종료</button></div>';
   }
   if(t!==lastTop){lastTop=t;$('aTop').innerHTML=t}
   drawTh(s);

@@ -4441,7 +4441,8 @@ function remState(){const st={on:!!PR.on,cd:cdState(),t:nowT()};
 const REM_TH={};
 async function remThumb(e){if(!e)return '';const raw=e.s.vid?slideHTML(e.s,null):stageHTML(e);if(REM_TH.raw1===raw)return REM_TH.out1;if(REM_TH.raw2===raw)return REM_TH.out2;
   let out='';try{out=await castRewrite(raw)}catch(err){out=''}REM_TH.raw2=REM_TH.raw1;REM_TH.out2=REM_TH.out1;REM_TH.raw1=raw;REM_TH.out1=out;return out}
-function remPush(now){if(!APP||!APP.remoteState||!REMS.on)return;clearTimeout(REM_T);const go=async()=>{const st=remState();if(CAST_INFO&&CAST_INFO.ok){if(st.on)st.th={cur:await remThumb(PR.list[PR.i]),next:await remThumb(PR.list[PR.i+1])};else if(st.pre)st.th={cur:await remThumb(presList()[st.pre.i]),next:''}}const j=JSON.stringify(Object.assign({},st,{t:0,cd:st.cd?Object.assign({},st.cd,{now:0}):null}));if(j===REM_LAST&&!now)return;REM_LAST=j;APP.remoteState(st)};if(now)go();else REM_T=setTimeout(go,60)}
+let REM_LAST_FAST='';
+function remPush(now){if(!APP||!APP.remoteState||!REMS.on)return;clearTimeout(REM_T);const go=async()=>{const st=remState();const fastJ=JSON.stringify(Object.assign({},st,{t:0,cd:st.cd?Object.assign({},st.cd,{now:0}):null}));if(fastJ!==REM_LAST_FAST){REM_LAST_FAST=fastJ;APP.remoteState(st)}if(CAST_INFO&&CAST_INFO.ok){let th=null;if(st.on)th={cur:await remThumb(PR.list[PR.i]),next:await remThumb(PR.list[PR.i+1])};else if(st.pre)th={cur:await remThumb(presList()[st.pre.i]),next:''};if(th){st.th=th;const j=JSON.stringify(Object.assign({},st,{t:0,cd:st.cd?Object.assign({},st.cd,{now:0}):null}));if(j===REM_LAST&&!now)return;REM_LAST=j;APP.remoteState(st)}}};if(now)go();else REM_T=setTimeout(go,30)}
 setInterval(()=>{if(REMS.on&&REM_N)remPush()},1000);
 /* 리모컨에서 '이 장 고치기': 지금 장을 편집 화면의 ✎ 고치기와 똑같이 */
 function remEdit2(a){let o;try{o=JSON.parse(a)}catch(e){return}const I=PR.on?PR.i:REM_PV,e=(PR.on?PR.list:presList())[I];if(!e||+o.i!==I||(o.id&&o.id!==e.it.id))return;const it=e.it,ed=e.s.ed;
@@ -4463,7 +4464,7 @@ function remCmd(c,a){if(window.__remLog)console.log('REMCMD',c,a);if(c==='hello'
   if(c==='mpplay'||c==='mpstop'){setTimeout(()=>remPush(true),300);return}
   if(c==='next')step(1);else if(c==='prev')step(-1);else if(c==='nsec')stepSec(1);else if(c==='psec')stepSec(-1);
   else if(c==='go'){const k=+a;if(k>=0&&k<PR.list.length)go(k)}
-  else if(c==='black'){PR.black=!PR.black;drawStage()}else if(c==='logo'){PR.logo=!PR.logo;drawStage()}else if(c==='freeze'){PR.freeze=!PR.freeze;drawStage()}else if(c==='urgent'){PR.urgent=String(a||'').slice(0,120);drawStage()}else if(c==='ticker'){PR.ticker=String(a||'').slice(0,200);drawStage()}else if(c==='rehearsal'){PR.rehearsal=!PR.rehearsal;drawStage()}else if(c==='lowh')lowToggle();else if(c==='vid')toggleVid();
+  else if(c==='black'){PR.black=!PR.black;drawStage()}else if(c==='logo'){PR.logo=!PR.logo;drawStage()}else if(c==='freeze'){PR.freeze=!PR.freeze;drawStage()}else if(c==='end'){if(PR.on)endPresent()}else if(c==='urgent'){PR.urgent=String(a||'').slice(0,120);drawStage()}else if(c==='ticker'){PR.ticker=String(a||'').slice(0,200);drawStage()}else if(c==='rehearsal'){PR.rehearsal=!PR.rehearsal;drawStage()}else if(c==='lowh')lowToggle();else if(c==='vid')toggleVid();
   else if(c==='mp'){mpToggle();if(MP.el)MP.el.__mpPaused=MP.state==='pause'}
   else if(c==='cam'){if(camAll().some(x=>x.id===a)&&a!==plCamId())camSwitch(a)}
   else if(c==='msg'){PR.msg=String(a||'').slice(0,80);const m=$('#pMsg');if(m)m.value=PR.msg;drawMonitors();msgState()}
@@ -4472,27 +4473,57 @@ function remCmd(c,a){if(window.__remLog)console.log('REMCMD',c,a);if(c==='hello'
   else if(c==='obsscene'){if(OBS.scenes.includes(a))obsReq('SetCurrentProgramScene',{sceneName:a}).then(()=>{OBS.cur=a;obsUI();remPush(true)}).catch(err=>toast(`OBS 장면을 바꾸지 못했어요 — ${err.message}`))}
   else if(c==='obsout'){if(a==='sstart')obsOut('stream',true);if(a==='sstop')obsOut('stream',false);if(a==='rstart')obsOut('record',true);if(a==='rstop')obsOut('record',false);setTimeout(()=>remPush(true),1500)}
   else if(c==='edit'){remEdit2(a)}
-  setTimeout(()=>remPush(true),120)}
+  remPush(true);setTimeout(()=>remPush(true),120)}
 if(APP&&APP.onRemoteCmd)APP.onRemoteCmd(o=>{try{remCmd(o&&o.c,o&&o.a)}catch(e){console.error(e)}});
 if(APP&&APP.onRemoteClients)APP.onRemoteClients(n=>{REM_N=n;const x=$('#rmN');if(x)x.textContent=`연결된 휴대폰 ${n}대`;document.querySelectorAll('.premb').forEach(b=>b.textContent=REMS.on?`휴대폰 리모컨 · ${n}대`:'휴대폰 리모컨');if(n)remPush(true)});
+let REM_TUN={state:'off',url:'',err:'',dlPct:0,hasBin:false};
+if(APP&&APP.onRemoteTunnelStatus)APP.onRemoteTunnelStatus(o=>{REM_TUN=Object.assign({},REM_TUN,o||{});const st=$('#rmTunSt');if(st){const tx=REM_TUN.state==='downloading'?`연결 프로그램 다운로드 중… (${REM_TUN.dlPct||0}%)`:REM_TUN.state==='starting'?'외부 HTTPS 주소 발급 중… (약 5~15초)':REM_TUN.state==='on'?`연결됨 · 5G/LTE 데이터로 바로 접속 가능`:REM_TUN.state==='error'?`오류: ${REM_TUN.err||'연결 실패'}`:'꺼짐 (와이파이 없이 쓰려면 켜세요)';st.textContent=tx;st.classList.toggle('warn',REM_TUN.state==='error')}});
 function qrLoad(){return window.qrcode?Promise.resolve():new Promise((r,j)=>{const s=document.createElement('script');s.src='lib/qrcode.js';s.onload=r;s.onerror=j;document.head.appendChild(s)})}
 async function remEdit(back){const B=()=>back?back():$('#dlg').close();
   if(!APP||!APP.remoteSet){dlg('휴대폰 리모컨','<p class="hint">설치한 데스크톱 프로그램에서만 돼요.</p><div class="tools"><button id="rmOk" class="pri">완료</button></div>');$('#rmOk').onclick=B;return}
-  const ok=REMS.on&&CAST_INFO&&CAST_INFO.ok,url=ok?castAddr('/r'):'';let qr='';
+  if(APP.remoteTunnelStatus){try{REM_TUN=Object.assign({},REM_TUN,await APP.remoteTunnelStatus())}catch(_){}}
+  const ok=REMS.on&&CAST_INFO&&CAST_INFO.ok;
+  const wifiUrl=ok?castAddr('/r'):'';
+  const tunOn=ok&&REM_TUN.state==='on'&&!!REM_TUN.url;
+  const tunUrl=tunOn?(REM_TUN.url.replace(/\/+$/,'')+'/r'):'';
+  const qrTab=(window._rmQrTab==='data'&&tunOn)?'data':'wifi';
+  const url=qrTab==='data'?tunUrl:wifiUrl;
+  let qr='';
   if(url){try{await qrLoad();const q=qrcode(0,'M');q.addData(url);q.make();qr=q.createSvgTag({cellSize:5,margin:3,scalable:true})}catch(e){qr=''}}
-  dlg('휴대폰 리모컨',`<p class="hint" style="margin:0 0 10px">휴대폰을 이 컴퓨터와 <b>같은 와이파이(공유기)</b>에 연결하고 QR을 찍으면, 휴대폰 인터넷 창에서 슬라이드·카메라·검은 화면 등을 조작할 수 있어요. 앱 설치는 필요 없어요.</p>
+  const tunStTxt=REM_TUN.state==='downloading'?`연결 프로그램 다운로드 중… (${REM_TUN.dlPct||0}%)`:REM_TUN.state==='starting'?'외부 HTTPS 주소 발급 중… (약 5~15초)':tunOn?'연결됨 · 5G/LTE 데이터로 바로 접속 가능':REM_TUN.state==='error'?`오류: ${REM_TUN.err||'연결 실패'}`:'꺼짐 (와이파이 없이 쓰려면 켜세요)';
+  dlg('휴대폰 리모컨',`<p class="hint" style="margin:0 0 10px">휴대폰 인터넷 창에서 슬라이드·카메라·검은 화면 등을 조작할 수 있어요. 앱 설치는 필요 없어요.</p>
   <label class="chk"><input type="checkbox" id="rmOn"${REMS.on?' checked':''}>휴대폰 리모컨 켜기</label>
   ${REMS.on&&CAST_INFO&&!CAST_INFO.ok?`<p class="hint warn">${esc(CAST_INFO.reason||'켜지 못했어요')}</p>`:''}
-  ${ok?`<div class="rmbox"><div class="rmqr">${qr||'<p class="hint">QR을 만들지 못했어요. 아래 주소를 휴대폰에 직접 입력하세요.</p>'}</div><div class="rminfo">
+  ${ok?`<div style="margin:10px 0;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--soft)">
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap">
+      <label class="chk" style="margin:0"><input type="checkbox" id="rmTunOn"${tunOn||REM_TUN.state==='starting'||REM_TUN.state==='downloading'?' checked':''}><b>모바일 데이터(5G/LTE)용 외부 연결</b></label>
+      <span id="rmTunSt" class="hint${REM_TUN.state==='error'?' warn':''}" style="margin:0">${esc(tunStTxt)}</span>
+    </div>
+    <p class="hint" style="margin:6px 0 0">무료 클라우드플레어 보안 통로(Cloudflare Tunnel)를 열어 같은 와이파이가 아니어도 QR로 접속할 수 있어요. 처음 1회만 연결 프로그램(약 30MB)을 자동으로 받으며, 껐다 켜면 새 외부 주소가 발급돼요.</p>
+  </div>
+  ${tunOn?`<div class="tools" style="margin:0 0 8px"><button type="button" data-rmtab="wifi" class="${qrTab==='wifi'?'pri':''}">와이파이용 QR</button><button type="button" data-rmtab="data" class="${qrTab==='data'?'pri':''}">데이터(5G/LTE)용 QR</button></div>`:''}
+  <div class="rmbox"><div class="rmqr">${qr||'<p class="hint">QR을 만들지 못했어요. 아래 주소를 휴대폰에 직접 입력하세요.</p>'}</div><div class="rminfo">
     <div class="csr" style="margin:0 0 8px"><code>${esc(url)}</code><button data-rm="copy">주소 복사</button></div>
     <div class="rmpin"><span>방송 담당자용 <small>(전부 조작)</small></span><b>${esc(REMS.pin)}</b><button data-rm="new1">새 번호</button></div>
     <div class="rmpin"><label class="chk" style="margin:0"><input type="checkbox" id="rmGo"${REMS.go?' checked':''}>설교자용 <small>(넘기기만)</small></label><b>${REMS.go?esc(REMS.pin2):'—'}</b>${REMS.go?'<button data-rm="new2">새 번호</button>':''}</div>
     <p class="hint" id="rmN" style="margin:8px 0 0">연결된 휴대폰 ${REM_N}대</p>
-    ${CAST_INFO.ips.length>1?`<p class="hint" style="margin:6px 0 0">안 열리면 다른 주소로: ${CAST_INFO.ips.filter(x=>x!==castIP()).map(x=>`<button data-rmip="${esc(x.ip)}">${esc(x.ip)}</button>`).join(' ')}</p>`:''}</div></div>
-    <p class="hint" style="margin:8px 0 0">처음 한 번 비밀번호를 넣으면 그 휴대폰이 기억해요. 번호를 바꾸면 연결된 휴대폰은 다시 넣어야 해요. 휴대폰 화면이 자꾸 꺼지면 '자동 잠금' 시간을 늘려 주세요.</p>`:''}
+    ${qrTab==='wifi'&&CAST_INFO.ips.length>1?`<p class="hint" style="margin:6px 0 0">안 열리면 다른 주소로: ${CAST_INFO.ips.filter(x=>x!==castIP()).map(x=>`<button data-rmip="${esc(x.ip)}">${esc(x.ip)}</button>`).join(' ')}</p>`:''}</div></div>
+    <p class="hint" style="margin:8px 0 0">처음 한 번 4자리 비밀번호를 넣으면 그 휴대폰이 기억해요. 번호를 바꾸거나 리모컨을 끄면 연결이 즉시 해제돼요. 휴대폰 화면이 자꾸 꺼지면 '자동 잠금' 시간을 늘려 주세요.</p>`:''}
   <div class="tools" style="margin-top:12px"><span style="flex:1"></span><button id="rmOk" class="pri">완료</button></div>`);
   $('#rmOn').onchange=async e=>{REMS.on=e.target.checked;remSave();await remApply();remEdit(back);document.querySelectorAll('.premb').forEach(b=>b.textContent=REMS.on?`휴대폰 리모컨 · ${REM_N}대`:'휴대폰 리모컨')};
   const g=$('#rmGo');if(g)g.onchange=async e=>{REMS.go=e.target.checked;remSave();await remApply();remEdit(back)};
+  const tn=$('#rmTunOn');if(tn)tn.onchange=async e=>{
+    if(e.target.checked){
+      const st=$('#rmTunSt');if(st){st.classList.remove('warn');st.textContent='외부 HTTPS 주소 연결 중…'}
+      const r=await APP.remoteTunnelStart({port:CAST_INFO.port});
+      if(r&&r.ok){window._rmQrTab='data';toast('데이터(5G/LTE)용 외부 리모컨 주소를 만들었어요.')}
+      else toast('외부 연결 실패: '+((r&&r.err)||'다시 시도해 주세요.'));
+    }else{
+      await APP.remoteTunnelStop();window._rmQrTab='wifi';toast('데이터용 외부 연결을 껐어요.');
+    }
+    remEdit(back);
+  };
+  $('#dB').querySelectorAll('[data-rmtab]').forEach(b=>b.onclick=()=>{window._rmQrTab=b.dataset.rmtab;remEdit(back)});
   $('#dB').querySelectorAll('[data-rm]').forEach(b=>b.onclick=async()=>{const k=b.dataset.rm;
     if(k==='copy'){try{await navigator.clipboard.writeText(url);toast('주소를 복사했어요.')}catch(e){}return}
     if(k==='new1'){REMS.pin=rand4();while(REMS.pin===REMS.pin2)REMS.pin=rand4()}if(k==='new2'){REMS.pin2=rand4();while(REMS.pin2===REMS.pin)REMS.pin2=rand4()}remSave();await remApply();remEdit(back)});
