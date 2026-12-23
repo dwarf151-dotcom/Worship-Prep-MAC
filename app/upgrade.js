@@ -119,7 +119,7 @@
         return `<div style="position:absolute;inset:0;width:100%;height:100%;background:#000;overflow:hidden;z-index:2"><img src="${cfg.img}" alt="예배 썸네일" style="width:100%;height:100%;object-fit:contain;display:block">${txtOverlay}</div>`;
       }
       // 현장 화면 비율의 '꽉 채우기'(.cov .sl: 16:10 비율로 max(100vw, 160vh) 꽉 채움)와 동일하게 렌더링
-      return `<div style="position:absolute;inset:0;width:100%;height:100%;background:#000;overflow:hidden;z-index:2;container-type:size;display:grid;place-items:center"><div style="width:max(100cqw,160cqh);aspect-ratio:16/10;position:relative;overflow:hidden;flex:none"><img src="${cfg.img}" alt="예배 썸네일" style="width:100%;height:100%;object-fit:fill;display:block"></div>${txtOverlay}</div>`;
+      return `<div style="position:absolute;inset:0;width:100%;height:100%;background:#000;overflow:hidden;z-index:2;container-type:size;display:grid;place-items:center"><div style="width:100%;height:100%;position:relative;overflow:hidden;flex:none"><img src="${cfg.img}" alt="예배 썸네일" style="width:100%;height:100%;object-fit:fill;display:block"></div>${txtOverlay}</div>`;
     }
     return `<div style="position:absolute;inset:0;width:100%;height:100%;background:#141416;color:#eef0f4;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:${isMini ? '4px' : '14px'};padding:10px;text-align:center;z-index:2">${pn ? `<div style="font-size:${isMini ? '16px' : '7vh'};font-weight:800;letter-spacing:.04em;color:#60a5fa">${esc(pn)}</div>` : ''}${subHtml ? `<div style="font-size:${isMini ? '10px' : '2.6vh'};color:#9a9da8;line-height:1.45">${subHtml}</div>` : ''}</div>`;
   }
@@ -1896,6 +1896,12 @@ rSub.textContent='다음: '+(d.nextItem||'-');rTxt.textContent=d.nextText||(d.ne
     let html = '';
     let isObs = false;
     const nm = it => it ? (w && w.itemName ? w.itemName(it) : (it.title || '')) : '';
+    // 화면별 내용: 이 화면에 따로 고정한 순서가 있으면 그것을 보여 줌
+    if (w && w.outEntry && entry) {
+      const k = (src === 'cast' || src === 'obs') ? 'lower' : src;
+      const oe = w.outEntry(k, entry);
+      if (oe && oe.pin) { entry = oe; if (src.startsWith('mon:') && (oe.s.vid || oe.it.type === 'images')) src = 'pin'; }
+    }
 
     if (isBlack) {
       key = 'BLACK:' + src;
@@ -2477,6 +2483,7 @@ rSub.textContent='다음: '+(d.nextItem||'-');rTxt.textContent=d.nextText||(d.ne
       };
     });
   }
+  let wpLyMan = [];  // 내장 가사 템플릿의 한글 이름·분류
   function getQuickSongStyle() {
     try {
       const o = JSON.parse(localStorage.getItem(LS_QUICK_STYLE) || 'null');
@@ -2504,10 +2511,176 @@ rSub.textContent='다음: '+(d.nextItem||'-');rTxt.textContent=d.nextText||(d.ne
     if (st.tpl && st.tpl !== '-' && !lyt.some(t => t && t.name === st.tpl)) {
       opts.push([st.tpl, st.tpl + ' (없음)']);
     }
-    tSel.innerHTML = opts.map(([v, lbl]) =>
-      `<option value="${String(v).replace(/"/g, '&quot;')}"${st.tpl === v ? ' selected' : ''}>${String(lbl).replace(/</g, '&lt;')}</option>`
-    ).join('');
+    const esc = v => String(v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
+    const opt = ([v, lbl]) => `<option value="${esc(v)}"${st.tpl === v ? ' selected' : ''}>${esc(lbl)}</option>`;
+    // 성구 목록처럼 분류별로 묶고 한글 이름으로 보여줌
+    const man = new Map(wpLyMan.map(x => [x.id || x.file.replace(/\.pptx$/i, ''), x]));
+    const groups = new Map();
+    const head = [];
+    opts.forEach(([v, lbl]) => {
+      if (v === '' || v === '-') { head.push([v, lbl]); return; }
+      const m = man.get(v);
+      const cat = m ? (m.cat || '기타') : '직접 넣은 템플릿';
+      if (!groups.has(cat)) groups.set(cat, []);
+      groups.get(cat).push([v, m && m.label ? m.label : lbl]);
+    });
+    tSel.innerHTML = head.map(opt).join('') +
+      [...groups].map(([cat, list]) => `<optgroup label="${esc(cat)}">${list.map(opt).join('')}</optgroup>`).join('');
     lSel.value = st.layout || '';
+    filterQuickTpl('wpQuickTpl');
+  }
+  // 즉석 송출 템플릿 검색: 검색어에 맞는 항목만 목록으로 펼치고 ↑↓로 고르면 바로 적용
+  function quickTplParts(selId) {
+    const sel = document.getElementById(selId);
+    const q = document.querySelector(`#wpQuickOverlay input[data-tplsel="${selId}"]`);
+    return { sel, q };
+  }
+  function quickTplVisible(sel) {
+    return Array.from(sel.options).filter(o => !o.hidden && !o.disabled);
+  }
+  function filterQuickTpl(selId) {
+    const { sel, q } = quickTplParts(selId);
+    if (!sel || !q) return;
+    const words = q.value.trim().toLowerCase().split(/\s+/).filter(Boolean);
+    Array.from(sel.options).forEach(o => {
+      const grp = o.parentElement && o.parentElement.tagName === 'OPTGROUP' ? o.parentElement.label : '';
+      const text = `${o.textContent} ${o.value} ${grp}`.toLowerCase();
+      o.hidden = words.length > 0 && (o.value === '' || o.value === '-' || !words.every(x => text.includes(x)));
+    });
+    Array.from(sel.querySelectorAll('optgroup')).forEach(g => {
+      g.hidden = Array.from(g.children).every(o => o.hidden);
+    });
+    const n = quickTplVisible(sel).length;
+    q.style.borderColor = words.length && !n ? '#ef4444' : '';
+  }
+  // 검색·방향키로 고를 때 펼치는 목록. 마우스로 누르는 드롭다운과 같은 모양(분류 제목 + 이름)
+  let wpQuickTplOpen = '';
+  function quickTplPanel() {
+    const ov = document.getElementById('wpQuickOverlay');
+    if (!ov) return null;
+    let p = document.getElementById('wpQuickTplList');
+    if (p) return p;
+    p = document.createElement('div');
+    p.id = 'wpQuickTplList';
+    p.setAttribute('role', 'listbox');
+    p.style.cssText = 'position:fixed;z-index:100001;display:none;overflow-y:auto;box-sizing:border-box;width:340px;background:#202124;border:1px solid #5f6368;border-radius:6px;padding:4px 0;color:#e8eaed;font-size:13px;box-shadow:0 10px 30px rgba(0,0,0,.6);text-align:left';
+    p.onmousedown = e => e.preventDefault();  // 누르는 동안 검색칸이 닫히지 않게
+    p.onclick = e => {
+      e.stopPropagation();
+      const row = e.target.closest('[data-v]');
+      const { sel } = quickTplParts(wpQuickTplOpen);
+      if (!row || !sel) return;
+      sel.value = row.dataset.v;
+      sel.dispatchEvent(new Event('change'));
+      closeQuickTpl(sel.id);
+    };
+    ov.appendChild(p);
+    return p;
+  }
+  function renderQuickTplPanel() {
+    const p = document.getElementById('wpQuickTplList');
+    const { sel, q } = quickTplParts(wpQuickTplOpen);
+    if (!p || !sel || !q || p.style.display === 'none') return;
+    const esc = v => String(v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
+    const row = (o, indent) => {
+      const on = o.value === sel.value;
+      return `<div role="option" data-v="${esc(o.value)}" aria-selected="${on}" style="padding:5px 12px 5px ${indent}px;cursor:pointer;${on ? 'background:#99c8ff;color:#111' : ''}">${esc(o.textContent)}</div>`;
+    };
+    p.innerHTML = Array.from(sel.children).filter(c => !c.hidden).map(c => c.tagName === 'OPTGROUP'
+      ? `<div style="padding:6px 10px;font-weight:700">${esc(c.label)}</div>` + Array.from(c.children).filter(o => !o.hidden).map(o => row(o, 28)).join('')
+      : row(c, 12)).join('') || '<div style="padding:8px 12px;color:#9aa0a6">검색 결과가 없어요</div>';
+    placeQuickTplPanel();
+    const cur = p.querySelector('[aria-selected="true"]');
+    if (cur) {
+      if (cur.offsetTop < p.scrollTop) p.scrollTop = cur.offsetTop;
+      else if (cur.offsetTop + cur.offsetHeight > p.scrollTop + p.clientHeight) p.scrollTop = cur.offsetTop + cur.offsetHeight - p.clientHeight;
+    }
+  }
+  // 목록을 검색칸 바로 아래(자리가 없으면 위)에 붙임.
+  // 화면 글자 크기(body zoom)를 바꾼 상태에서도 맞도록, 목록을 0,0에 두고 실제 배율·원점을 재서 계산
+  function placeQuickTplPanel() {
+    const p = document.getElementById('wpQuickTplList');
+    const { q } = quickTplParts(wpQuickTplOpen);
+    if (!p || !q || p.style.display === 'none') return;
+    const keep = p.scrollTop;
+    p.style.left = '0px';
+    p.style.top = '0px';
+    const o = p.getBoundingClientRect();
+    const k = p.offsetWidth ? o.width / p.offsetWidth : 1;  // 화면 px ÷ CSS px
+    const r = q.getBoundingClientRect();
+    const W = window.innerWidth, H = window.innerHeight;
+    const below = H - r.bottom - 12, above = r.top - 12;
+    const up = below < 240 && above > below;
+    p.style.maxHeight = Math.max(120, (up ? above : below) / k) + 'px';
+    const h = p.getBoundingClientRect().height;
+    const x = Math.max(8, Math.min(r.left, W - o.width - 8));
+    const y = up ? r.top - 4 - h : r.bottom + 4;
+    p.style.left = (x - o.left) / k + 'px';
+    p.style.top = (y - o.top) / k + 'px';
+    p.scrollTop = keep;
+  }
+  // 창 내용이 바뀌면 가운데 정렬된 창이 움직이므로, 열려 있는 동안 따라감
+  let wpQuickTplRaf = 0, wpQuickTplPos = '';
+  function followQuickTplPanel() {
+    const { q } = quickTplParts(wpQuickTplOpen);
+    if (!q) { wpQuickTplRaf = 0; return; }
+    const r = q.getBoundingClientRect();
+    const pos = [r.left, r.top, window.innerWidth, window.innerHeight].join(',');
+    if (pos !== wpQuickTplPos) { wpQuickTplPos = pos; placeQuickTplPanel(); }
+    wpQuickTplRaf = requestAnimationFrame(followQuickTplPanel);
+  }
+  function openQuickTplList(selId, open) {
+    const p = quickTplPanel();
+    if (!p) return;
+    if (open) {
+      wpQuickTplOpen = selId;
+      p.style.display = 'block';
+      renderQuickTplPanel();
+      wpQuickTplPos = '';
+      if (!wpQuickTplRaf) wpQuickTplRaf = requestAnimationFrame(followQuickTplPanel);
+    } else if (wpQuickTplOpen === selId) {
+      wpQuickTplOpen = '';
+      p.style.display = 'none';
+    }
+  }
+  function closeQuickTpl(selId) {
+    const { q } = quickTplParts(selId);
+    if (q) q.value = '';
+    filterQuickTpl(selId);
+    openQuickTplList(selId, false);
+    const box = document.querySelector('#wpQuickOverlay .wp-qbox');
+    if (box) { box.tabIndex = -1; box.focus({ preventScroll: true }); }  // 이어서 ↑↓로 장 넘기기
+  }
+  // 템플릿 검색칸·목록에서 누른 키면 처리하고 true
+  function handleQuickTplKey(e) {
+    const t = e.target;
+    const selId = t && (t.dataset && t.dataset.tplsel ? t.dataset.tplsel : (t.id === 'wpQuickTpl' || t.id === 'wpQuickBibleTpl' ? t.id : ''));
+    if (!selId) return false;
+    e.stopPropagation();  // 발표 화면 단축키로 넘어가지 않게
+    const { sel } = quickTplParts(selId);
+    const vis = quickTplVisible(sel);
+    const cur = vis.indexOf(sel.options[sel.selectedIndex]);
+    if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+      e.preventDefault();
+      if (!vis.length) return true;
+      const next = cur < 0 ? 0 : Math.max(0, Math.min(vis.length - 1, cur + (e.key === 'ArrowDown' ? 1 : -1)));
+      if (next !== cur) {
+        sel.value = vis[next].value;
+        sel.dispatchEvent(new Event('change'));
+      }
+      openQuickTplList(selId, true);
+    } else if (e.key === 'Enter') {
+      e.preventDefault();
+      if (cur < 0 && vis.length) {
+        sel.value = vis[0].value;
+        sel.dispatchEvent(new Event('change'));
+      }
+      closeQuickTpl(selId);
+    } else if (e.key === 'Escape') {
+      e.preventDefault();
+      closeQuickTpl(selId);
+    }
+    return true;
   }
   function buildQuickSongSlides(title) {
     const w = window.__wb || null;
@@ -2580,7 +2753,7 @@ rSub.textContent='다음: '+(d.nextItem||'-');rTxt.textContent=d.nextText||(d.ne
     ovB.classList.toggle('on', isOv);
     if (isOv) {
       const t = document.getElementById('wpOvText');
-      if (t) t.textContent = `⚡ 즉석 송출 중: ${wpQuickTitle || (pr.override.it && pr.override.it.title) || ''}${wpQuickSlides.length > 1 ? ` (${wpQuickIdx + 1}/${wpQuickSlides.length})` : ''}`;
+      if (t) t.textContent = `⚡ 즉석 송출 중${pr.override.to === 'cast' ? ' (방송에만)' : pr.override.to === 'stage' ? ' (현장에만)' : ''}: ${wpQuickTitle || (pr.override.it && pr.override.it.title) || ''}${wpQuickSlides.length > 1 ? ` (${wpQuickIdx + 1}/${wpQuickSlides.length})` : ''}`;
     }
 
     // 2b. Verse / Section Jump Bar for the current item
@@ -2757,10 +2930,15 @@ rSub.textContent='다음: '+(d.nextItem||'-');rTxt.textContent=d.nextText||(d.ne
       if (w.toast) w.toast('먼저 [발표]를 시작하면 즉석 화면이 바로 송출됩니다.');
       return;
     }
-    pr.black = false;
-    pr.logo = false;
-    pr.freeze = false;
-    pr.override = { it: entry.it, s: entry.s, g: 0, k: idx + ':' + wpQuickTitle };
+    if (wpQuickTo !== 'cast') {
+      pr.black = false;
+      pr.logo = false;
+      pr.freeze = false;
+    } else if (pr.black || pr.logo) {  // 방송에만 보낼 때는 현장 상태를 건드리지 않음
+      if (w.toast) w.toast('검은 화면·로고가 켜져 있어 방송에도 안 나가요. 먼저 꺼 주세요.');
+    }
+    const qit = wpQuickFull ? Object.assign({}, entry.it, { qcast: 'fullk' }) : entry.it;
+    pr.override = { it: qit, s: entry.s, g: 0, k: idx + ':' + wpQuickTitle, to: wpQuickTo };
     pushQuickRecent(wpQuickKind || 'song', wpQuickTitle, wpQuickTitle);
     if (w.drawStage) w.drawStage();
     if (w.remPush) w.remPush(true);
@@ -2805,6 +2983,65 @@ rSub.textContent='다음: '+(d.nextItem||'-');rTxt.textContent=d.nextText||(d.ne
     if (rst) rst.onclick = () => { clearInstantOverride(); closeQuickCall(); };
   }
 
+  // 즉석 송출 전용 성구 템플릿 ('' = 성구 화면 디자인 설정 따름, '-' = 기본 디자인, 그 밖 = 내장 템플릿 id)
+  const LS_QUICK_BT = 'wp.quickBibleTpl';
+  let wpQuickBt = { id: '', model: null };
+  function getQuickBibleTpl() {
+    try { return localStorage.getItem(LS_QUICK_BT) || ''; } catch (_) { return ''; }
+  }
+  async function loadQuickBibleTpl() {
+    const w = window.__wb || null;
+    const id = getQuickBibleTpl();
+    if (!w || !w.btModel || !id || id === '-') return;
+    try {
+      const model = await w.btModel(id);
+      if (getQuickBibleTpl() !== id) return;  // 방향키로 빠르게 넘기면 마지막에 고른 것만 적용
+      wpQuickBt = { id, model };
+    } catch (e) {
+      wpQuickBt = { id: '', model: null };
+      if (w.toast) w.toast('성구 템플릿을 불러오지 못했어요: ' + e.message);
+    }
+  }
+  async function syncQuickBibleSelect() {
+    const sel = document.getElementById('wpQuickBibleTpl');
+    const w = window.__wb || null;
+    if (!sel || !w || !w.btList) return;
+    const list = await w.btList();
+    const cur = getQuickBibleTpl();
+    const esc = v => String(v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
+    const opt = (v, l) => `<option value="${esc(v)}"${cur === v ? ' selected' : ''}>${esc(l)}</option>`;
+    const cats = [...new Set(list.map(x => x.cat || '기타'))];
+    sel.innerHTML = opt('', '성구 화면 디자인 설정 따름') + opt('-', '기본 디자인 (템플릿 없음)') +
+      cats.map(c => `<optgroup label="${esc(c)}">${list.filter(x => (x.cat || '기타') === c).map(x => opt(x.id, x.label)).join('')}</optgroup>`).join('');
+  }
+  function buildQuickBibleSlides(q) {
+    const w = window.__wb || null;
+    if (!w || !w.parseRef || !w.build) return [];
+    const prRef = w.parseRef(q);
+    const bData = w.bible ? w.bible() : null;
+    const books = w.BOOKS ? w.BOOKS() : [];
+    if (prRef.err || !prRef.list || !prRef.list.length || !bData) return [];
+    const lines = [];
+    for (const r of prRef.list) {
+      const bk = bData[r.b]; if (!bk) continue;
+      for (let c = r.c1; c <= r.c2; c++) {
+        const ch = bk[c]; if (!ch) continue;
+        const vs = Object.keys(ch).map(Number).sort((a, b) => a - b);
+        for (const v of vs) {
+          if ((c === r.c1 && v < r.v1) || (c === r.c2 && v > r.v2)) continue;
+          const prefix = prRef.list.length > 1 ? ((books[r.b] ? books[r.b][1] : '') + c + ':') : (r.c1 !== r.c2 ? c + ':' : '');
+          lines.push(prefix + v + ' ' + ch[v]);
+        }
+      }
+    }
+    if (!lines.length) return [];
+    const tmpIt = { id: 'wp_quick_bible', type: 'bible', ref: q, verses: lines.join('\n'), per: 1, label: '성경봉독' };
+    const sel = getQuickBibleTpl();
+    if (sel === '-') tmpIt.tm = null;
+    else if (sel && wpQuickBt.id === sel && wpQuickBt.model) tmpIt.tm = wpQuickBt.model;
+    return w.build(tmpIt).filter(s => !s.hidden).map(s => ({ it: tmpIt, s }));
+  }
+
   function runQuickSearch() {
     const inp = document.getElementById('wpQuickIn');
     const box = document.getElementById('wpQuickRes');
@@ -2826,30 +3063,14 @@ rSub.textContent='다음: '+(d.nextItem||'-');rTxt.textContent=d.nextText||(d.ne
         box.innerHTML = '<div style="color:#fbbf24;font-size:12px;padding:8px">성경 파일이 아직 불러와지지 않았습니다. [메뉴 ▾ → 자료·설정]에서 개역개정 XML을 불러오면 즉석 성경 송출이 가능합니다.</div>';
         return;
       }
-      const lines = [];
-      for (const r of prRef.list) {
-        const bk = bData[r.b]; if (!bk) continue;
-        for (let c = r.c1; c <= r.c2; c++) {
-          const ch = bk[c]; if (!ch) continue;
-          const vs = Object.keys(ch).map(Number).sort((a, b) => a - b);
-          for (const v of vs) {
-            if ((c === r.c1 && v < r.v1) || (c === r.c2 && v > r.v2)) continue;
-            const prefix = prRef.list.length > 1 ? ((books[r.b] ? books[r.b][1] : '') + c + ':') : (r.c1 !== r.c2 ? c + ':' : '');
-            lines.push(prefix + v + ' ' + ch[v]);
-          }
-        }
-      }
-      if (lines.length) {
-        const tmpIt = { id: 'wp_quick_bible', type: 'bible', ref: q, verses: lines.join('\n'), per: 1, label: '성경봉독' };
-        const built = w.build ? w.build(tmpIt).filter(s => !s.hidden) : [];
-        if (built.length) {
-          wpQuickTitle = q;
-          wpQuickKind = 'bible';
-          wpQuickIdx = -1;
-          wpQuickSlides = built.map(s => ({ it: tmpIt, s }));
-          renderQuickSlidesUI();
-          return;
-        }
+      const built = buildQuickBibleSlides(q);
+      if (built.length) {
+        wpQuickTitle = q;
+        wpQuickKind = 'bible';
+        wpQuickIdx = -1;
+        wpQuickSlides = built;
+        renderQuickSlidesUI();
+        return;
       }
     }
 
@@ -2890,6 +3111,81 @@ rSub.textContent='다음: '+(d.nextItem||'-');rTxt.textContent=d.nextText||(d.ne
     });
   }
 
+  // 골라 둔 곡·성구의 장을 지금 템플릿·배치로 다시 만들고, 그것이 송출 중이면 화면도 바꿈
+  function refreshQuickSlides() {
+    if (!wpQuickKind || !wpQuickTitle || !wpQuickSlides.length) return;
+    const rebuilt = wpQuickKind === 'bible' ? buildQuickBibleSlides(wpQuickTitle) : buildQuickSongSlides(wpQuickTitle);
+    if (!rebuilt.length) return;
+    wpQuickSlides = rebuilt;
+    if (wpQuickIdx >= rebuilt.length) wpQuickIdx = rebuilt.length - 1;
+    renderQuickSlidesUI();
+    const w = window.__wb || null;
+    const pr = (w && w.PR) ? w.PR() : null;
+    const live = pr && pr.on && pr.override && String(pr.override.k || '').replace(/^\d+:/, '') === wpQuickTitle;
+    if (wpQuickIdx >= 0 && live) projectInstantSlide(wpQuickIdx);
+  }
+
+  // 즉석 송출 창: 제목줄을 끌어 옮기기 (위치 기억, 제목줄 두 번 누르면 가운데로)
+  const LS_QUICK_POS = 'wp.quickPos';
+  function placeQuickBox(pos) {
+    const box = document.querySelector('#wpQuickOverlay .wp-qbox');
+    if (!box) return;
+    Object.assign(box.style, { position: '', left: '', top: '', margin: '' });
+    if (!pos) return;
+    Object.assign(box.style, { position: 'absolute', left: '0px', top: '0px', margin: '0' });
+    const o = box.getBoundingClientRect();
+    const k = box.offsetWidth ? o.width / box.offsetWidth : 1;  // 화면 글자 크기(zoom) 배율
+    // 제목줄은 항상 화면 안에 남게
+    const x = Math.max(120 - o.width, Math.min(window.innerWidth - 120, pos.x));
+    const y = Math.max(0, Math.min(window.innerHeight - 56, pos.y));
+    box.style.left = (x - o.left) / k + 'px';
+    box.style.top = (y - o.top) / k + 'px';
+  }
+  function loadQuickPos() {
+    try {
+      const p = JSON.parse(localStorage.getItem(LS_QUICK_POS) || 'null');
+      return p && Number.isFinite(p.x) && Number.isFinite(p.y) ? p : null;
+    } catch (_) { return null; }
+  }
+  function initQuickDrag() {
+    const box = document.querySelector('#wpQuickOverlay .wp-qbox');
+    const head = box && box.querySelector('.wp-qbox-h');
+    if (!head) return;
+    head.style.cursor = 'move';
+    head.style.userSelect = 'none';
+    head.style.touchAction = 'none';
+    head.title = '끌어서 옮기기 · 두 번 누르면 가운데로';
+    let drag = null;
+    head.onpointerdown = e => {
+      if (e.button !== 0 || e.target.closest('button')) return;
+      const r = box.getBoundingClientRect();
+      drag = { dx: e.clientX - r.left, dy: e.clientY - r.top, x: e.clientX, y: e.clientY, pos: null };
+      head.setPointerCapture(e.pointerId);
+      e.preventDefault();
+    };
+    head.onpointermove = e => {
+      if (!drag || (!drag.pos && Math.abs(e.clientX - drag.x) + Math.abs(e.clientY - drag.y) < 4)) return;
+      drag.pos = { x: e.clientX - drag.dx, y: e.clientY - drag.dy };
+      placeQuickBox(drag.pos);
+    };
+    head.onpointerup = head.onpointercancel = () => {
+      if (drag && drag.pos) {
+        const r = box.getBoundingClientRect();
+        try { localStorage.setItem(LS_QUICK_POS, JSON.stringify({ x: r.left, y: r.top })); } catch (_) {}
+      }
+      drag = null;
+    };
+    head.ondblclick = e => {
+      if (e.target.closest('button')) return;
+      try { localStorage.removeItem(LS_QUICK_POS); } catch (_) {}
+      placeQuickBox(null);
+    };
+  }
+
+  // 송출 대상·전체 화면은 켜 있는 동안만 기억 (다음 주에 '방송에만'이 남아 있지 않게 저장하지 않음)
+  let wpQuickTo = '';
+  let wpQuickFull = false;
+
   function openQuickCall() {
     let ov = document.getElementById('wpQuickOverlay');
     if (!ov) {
@@ -2901,8 +3197,11 @@ rSub.textContent='다음: '+(d.nextItem||'-');rTxt.textContent=d.nextText||(d.ne
           '<div class="wp-qbox-b">' +
             '<div class="wp-qsearch"><input id="wpQuickIn" placeholder="예: 요 3:16, 시 23:1-3 또는 찬양 제목/가사 입력"><button type="button" id="wpQuickGo" class="wp-btn pri">찾기</button></div>' +
             '<div class="wp-qopts">' +
-              '<label>찬양 템플릿 <select id="wpQuickTpl"></select></label>' +
+              '<label>찬양 템플릿 <input id="wpQuickTplQ" data-tplsel="wpQuickTpl" placeholder="검색 · ↑↓" autocomplete="off" style="width:110px"> <select id="wpQuickTpl"></select></label>' +
+              '<label>성구 템플릿 <input id="wpQuickBibleTplQ" data-tplsel="wpQuickBibleTpl" placeholder="검색 · ↑↓" autocomplete="off" style="width:110px"> <select id="wpQuickBibleTpl" style="max-width:240px"></select></label>' +
               '<label>배치 <select id="wpQuickLayout"><option value="">전체 화면 (가운데)</option><option value="lower">하단 자막 띠</option><option value="b">하단 정렬</option></select></label>' +
+              '<label>송출 대상 <select id="wpQuickTo"><option value="">현장 + 방송</option><option value="cast">방송에만 (/lower·/cam)</option><option value="stage">현장에만</option></select></label>' +
+              '<label>방송·카메라 화면 <select id="wpQuickFull"><option value="">설정 따름</option><option value="1">전체 화면</option></select></label>' +
               '<button type="button" id="wpQuickTplMgr" class="wp-btn">템플릿 편집</button>' +
             '</div>' +
             '<div class="wp-qrec" id="wpQuickRec" style="display:none"></div>' +
@@ -2913,10 +3212,12 @@ rSub.textContent='다음: '+(d.nextItem||'-');rTxt.textContent=d.nextText||(d.ne
       document.body.appendChild(ov);
       ov.onclick = e => { if (e.target === ov) closeQuickCall(); };
       document.getElementById('wpQuickClose').onclick = closeQuickCall;
+      initQuickDrag();
       document.getElementById('wpQuickGo').onclick = runQuickSearch;
       document.getElementById('wpQuickIn').addEventListener('input', runQuickSearch);
       const handleQuickNav = e => {
         if (e.isComposing) return;
+        if (handleQuickTplKey(e)) return;
         const box = document.getElementById('wpQuickRes');
         if (!box) return;
         if (wpQuickSlides.length > 0) {
@@ -2962,22 +3263,29 @@ rSub.textContent='다음: '+(d.nextItem||'-');rTxt.textContent=d.nextText||(d.ne
         const lSel = document.getElementById('wpQuickLayout');
         saveQuickSongStyle({ tpl: tSel ? tSel.value : '', layout: lSel ? lSel.value : '' });
         syncQuickStyleBar();
-        if (wpQuickKind === 'song' && wpQuickTitle && wpQuickSlides.length) {
-          const prevIdx = wpQuickIdx;
-          const rebuilt = buildQuickSongSlides(wpQuickTitle);
-          if (rebuilt.length) {
-            wpQuickSlides = rebuilt;
-            renderQuickSlidesUI();
-            const w = window.__wb || null;
-            const pr = (w && w.PR) ? w.PR() : null;
-            if (prevIdx >= 0 && pr && pr.on && pr.override) {
-              projectInstantSlide(Math.min(prevIdx, rebuilt.length - 1));
-            }
-          }
-        }
+        refreshQuickSlides();
       };
       document.getElementById('wpQuickTpl').onchange = onStyleChange;
       document.getElementById('wpQuickLayout').onchange = onStyleChange;
+      document.getElementById('wpQuickTo').onchange = e => { wpQuickTo = e.target.value; refreshQuickSlides(); };
+      document.getElementById('wpQuickFull').onchange = e => { wpQuickFull = !!e.target.value; refreshQuickSlides(); };
+      document.getElementById('wpQuickBibleTpl').onchange = async e => {
+        try { localStorage.setItem(LS_QUICK_BT, e.target.value); } catch (_) {}
+        await loadQuickBibleTpl();
+        refreshQuickSlides();
+      };
+      ['wpQuickTpl', 'wpQuickBibleTpl'].forEach(selId => {
+        const { sel, q } = quickTplParts(selId);
+        q.oninput = () => { filterQuickTpl(selId); openQuickTplList(selId, true); };
+        q.onfocus = () => openQuickTplList(selId, true);
+        sel.onmousedown = () => openQuickTplList(wpQuickTplOpen, false);
+        const leave = () => setTimeout(() => {
+          const a = document.activeElement;
+          if (a !== sel && a !== q) { q.value = ''; filterQuickTpl(selId); openQuickTplList(selId, false); }
+        }, 150);
+        q.onblur = leave;
+        sel.onblur = leave;
+      });
       document.getElementById('wpQuickTplMgr').onclick = () => {
         const w = window.__wb || null;
         if (!w || !w.lyTplEdit) return;
@@ -2992,14 +3300,20 @@ rSub.textContent='다음: '+(d.nextItem||'-');rTxt.textContent=d.nextText||(d.ne
     syncQuickStyleBar();
     renderQuickRecentBar();
     ov.classList.add('on');
+    placeQuickBox(loadQuickPos());
     if (typeof syncModalScrollLock === 'function') syncModalScrollLock();
     const inp = document.getElementById('wpQuickIn');
     if (inp) { inp.focus(); inp.select(); }
     if (!wpQuickSlides.length) runQuickSearch();
-    else renderQuickSlidesUI();
+    else refreshQuickSlides();  // 닫았다 다시 열면 그 사이 바꾼 템플릿을 반영
+    syncQuickBibleSelect();
+    const wm = window.__wb;
+    if (wm && wm.lyList && !wpLyMan.length) wm.lyList().then(l => { wpLyMan = l; syncQuickStyleBar(); });
+    if (getQuickBibleTpl()) loadQuickBibleTpl().then(() => { if (wpQuickKind === 'bible') refreshQuickSlides(); });
   }
 
   function closeQuickCall() {
+    openQuickTplList(wpQuickTplOpen, false);
     const ov = document.getElementById('wpQuickOverlay');
     if (ov) ov.classList.remove('on');
     if (typeof syncModalScrollLock === 'function') syncModalScrollLock();
@@ -3155,6 +3469,8 @@ rSub.textContent='다음: '+(d.nextItem||'-');rTxt.textContent=d.nextText||(d.ne
       // Topmost custom overlays first
       const qOv = document.getElementById('wpQuickOverlay');
       if (qOv && qOv.classList.contains('on')) {
+        const t = e.target;  // 템플릿 검색칸·목록의 Esc는 목록만 닫음
+        if (t && t.closest && t.closest('#wpQuickOverlay') && (t.id === 'wpQuickTpl' || t.id === 'wpQuickBibleTpl' || (t.dataset && t.dataset.tplsel))) return;
         e.preventDefault(); e.stopImmediatePropagation();
         closeQuickCall();
         return;
